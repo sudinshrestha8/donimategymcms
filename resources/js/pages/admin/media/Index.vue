@@ -24,16 +24,38 @@ const canEdit = computed(() => usePage().props.auth.can.manageContent);
 const upload = useForm<{ file: File | null }>({ file: null });
 
 function onFileSelected(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
 
-    if (!file) {
+    if (!file || upload.processing) {
         return;
     }
 
+    upload.clearErrors();
     upload.file = file;
     upload.post(store.url(), {
         preserveScroll: true,
-        onFinish: () => upload.reset(),
+        onSuccess: () => upload.defaults('file', null),
+        onHttpException: (response) => {
+            upload.setError(
+                'file',
+                response.status === 413
+                    ? 'The image exceeds the server’s upload limit. Choose a smaller image.'
+                    : 'The image could not be uploaded. Please try again.',
+            );
+
+            return false;
+        },
+        onNetworkError: () => {
+            upload.setError(
+                'file',
+                'The image could not be uploaded. Check your connection and try again.',
+            );
+
+            return false;
+        },
+        onFinish: () => upload.reset('file'),
     });
 }
 
@@ -82,16 +104,17 @@ function formatSize(bytes: number): string {
             >
                 <Spinner v-if="upload.processing" />
                 <Upload v-else class="size-4" />
-                Upload image
+                {{ upload.processing ? 'Uploading…' : 'Upload image' }}
                 <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/gif"
                     class="sr-only"
+                    :disabled="upload.processing"
                     @change="onFileSelected"
                 />
             </label>
         </div>
-        <InputError :message="upload.errors.file" />
+        <InputError role="alert" :message="upload.errors.file" />
 
         <div
             class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"

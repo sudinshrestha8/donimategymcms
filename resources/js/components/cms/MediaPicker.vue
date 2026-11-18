@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { HttpResponseError } from '@inertiajs/core';
 import { useHttp } from '@inertiajs/vue3';
 import { ImagePlus, Search, Trash2, Upload } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
@@ -27,6 +28,7 @@ const path = defineModel<string | null>({ required: true });
 const { mediaUrl } = useTranslate();
 
 const open = ref(false);
+const fileInput = ref<HTMLInputElement | null>(null);
 const search = ref('');
 const items = ref<MediaItem[]>([]);
 const nextPage = ref<number | null>(1);
@@ -35,6 +37,7 @@ const listing = useHttp<Record<string, never>, Paginated<MediaItem>>({});
 const upload = useHttp<{ file: File | null }, MediaItem>({ file: null });
 
 const preview = computed(() => mediaUrl(path.value));
+const acceptedImageTypes = 'image/jpeg,image/png,image/webp,image/gif';
 
 async function load(reset = false): Promise<void> {
     if (reset) {
@@ -60,6 +63,7 @@ async function load(reset = false): Promise<void> {
 }
 
 function openLibrary(): void {
+    upload.clearErrors();
     open.value = true;
     void load(true);
 }
@@ -72,17 +76,54 @@ watch(search, () => {
 });
 
 async function onFileSelected(event: Event): Promise<void> {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
 
-    if (!file) {
+    if (!file || upload.processing) {
         return;
     }
 
+    upload.clearErrors();
     upload.file = file;
-    const media = await upload.post(store.url());
-    upload.reset();
-    items.value = [media, ...items.value];
-    choose(media);
+
+    try {
+        const media = await upload.post(store.url(), {
+            onSuccess: () => upload.defaults('file', null),
+        });
+
+        if (media?.path) {
+            items.value = [media, ...items.value];
+            choose(media);
+        } else if (!upload.errors.file) {
+            upload.setError(
+                'file',
+                'The server did not return an uploaded image.',
+            );
+        }
+    } catch (error) {
+        const status =
+            error instanceof HttpResponseError ? error.response.status : null;
+
+        if (status === 413) {
+            upload.setError(
+                'file',
+                'The image exceeds the server’s upload limit. Choose a smaller image.',
+            );
+        } else if (status === 401 || status === 419) {
+            upload.setError(
+                'file',
+                'Your session has expired. Sign in again and retry the upload.',
+            );
+        } else {
+            upload.setError(
+                'file',
+                'The image could not be uploaded. Please try again.',
+            );
+        }
+    } finally {
+        upload.reset('file');
+    }
 }
 
 function choose(media: MediaItem): void {
@@ -111,15 +152,33 @@ function choose(media: MediaItem): void {
                 <p class="truncate text-xs text-muted-foreground">
                     {{ path || 'No image selected' }}
                 </p>
-                <div class="mt-1.5 flex gap-2">
+                <div class="mt-1.5 flex flex-wrap gap-2">
+                    <Button
+                        type="button"
+                        size="sm"
+                        :disabled="disabled || upload.processing"
+                        @click="fileInput?.click()"
+                    >
+                        <Spinner v-if="upload.processing" />
+                        <Upload v-else />
+                        {{ upload.processing ? 'Uploading…' : 'Upload image' }}
+                    </Button>
+                    <input
+                        ref="fileInput"
+                        type="file"
+                        :accept="acceptedImageTypes"
+                        :disabled="disabled || upload.processing"
+                        hidden
+                        @change="onFileSelected"
+                    />
                     <Button
                         type="button"
                         size="sm"
                         variant="outline"
-                        :disabled="disabled"
+                        :disabled="disabled || upload.processing"
                         @click="openLibrary"
                     >
-                        {{ path ? 'Change' : 'Choose image' }}
+                        Choose existing
                     </Button>
                     <Button
                         v-if="path"
@@ -127,7 +186,8 @@ function choose(media: MediaItem): void {
                         size="sm"
                         variant="ghost"
                         class="text-destructive"
-                        :disabled="disabled"
+                        :disabled="disabled || upload.processing"
+                        aria-label="Remove image"
                         @click="path = null"
                     >
                         <Trash2 />
@@ -135,6 +195,12 @@ function choose(media: MediaItem): void {
                 </div>
             </div>
         </div>
+        <InputError
+            v-if="!open && upload.errors.file"
+            class="mt-2"
+            role="alert"
+            :message="upload.errors.file"
+        />
 
         <Dialog v-model:open="open">
             <DialogContent class="sm:max-w-4xl">
@@ -168,16 +234,17 @@ function choose(media: MediaItem): void {
                     >
                         <Spinner v-if="upload.processing" />
                         <Upload v-else class="size-4" />
-                        Upload
+                        {{ upload.processing ? 'Uploading…' : 'Upload' }}
                         <input
                             type="file"
-                            accept="image/jpeg,image/png,image/webp,image/gif"
+                            :accept="acceptedImageTypes"
                             class="sr-only"
+                            :disabled="upload.processing"
                             @change="onFileSelected"
                         />
                     </label>
                 </div>
-                <InputError :message="upload.errors.file" />
+                <InputError role="alert" :message="upload.errors.file" />
 
                 <div
                     class="grid max-h-[55vh] grid-cols-3 gap-3 overflow-y-auto sm:grid-cols-5"
@@ -186,6 +253,7 @@ function choose(media: MediaItem): void {
                         v-for="media in items"
                         :key="media.id"
                         type="button"
+                        :disabled="upload.processing"
                         :class="
                             cn(
                                 'group overflow-hidden rounded-lg border text-left transition hover:border-primary',

@@ -6,6 +6,7 @@ import {
     Eye,
     EyeOff,
     GripVertical,
+    Image as ImageIcon,
     Trash2,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
@@ -41,7 +42,22 @@ const emit = defineEmits<{
 
 const locale = useEditingLocale();
 const expanded = ref(false);
-const tab = ref<'content' | 'style'>('content');
+const tab = ref<'content' | 'images' | 'style'>('content');
+const contentFields = computed(
+    () =>
+        props.definition?.fields.filter((field) => field.type !== 'image') ??
+        [],
+);
+const imageFields = computed(
+    () =>
+        props.definition?.fields.filter((field) => field.type === 'image') ??
+        [],
+);
+
+function showImages(): void {
+    tab.value = 'images';
+    expanded.value = true;
+}
 
 const errorCount = computed(
     () =>
@@ -74,7 +90,7 @@ const summary = computed(() => {
             )
         "
     >
-        <div class="flex items-center gap-2 p-2.5">
+        <div class="flex flex-wrap items-center gap-2 p-2.5">
             <span
                 v-if="!disabled"
                 class="cursor-grab text-muted-foreground active:cursor-grabbing"
@@ -85,7 +101,7 @@ const summary = computed(() => {
             </span>
             <button
                 type="button"
-                class="flex min-w-0 flex-1 items-center gap-3 rounded-md px-1 py-1 text-left hover:bg-muted/60"
+                class="flex min-w-32 flex-1 items-center gap-3 rounded-md px-1 py-1 text-left hover:bg-muted/60"
                 :aria-expanded="expanded"
                 @click="expanded = !expanded"
             >
@@ -113,7 +129,18 @@ const summary = computed(() => {
                     >
                 </span>
             </button>
-            <div v-if="!disabled" class="flex items-center">
+            <Button
+                v-if="imageFields.length"
+                type="button"
+                variant="outline"
+                size="sm"
+                :aria-expanded="expanded && tab === 'images'"
+                @click="showImages"
+            >
+                <ImageIcon />
+                Images
+            </Button>
+            <div v-if="!disabled" class="ml-auto flex items-center">
                 <Button
                     type="button"
                     variant="ghost"
@@ -171,9 +198,11 @@ const summary = computed(() => {
                 <button
                     v-for="option in [
                         { value: 'content', label: 'Content' },
+                        { value: 'images', label: 'Images' },
                         { value: 'style', label: 'Section style' },
                     ] as const"
                     :key="option.value"
+                    v-show="option.value !== 'images' || imageFields.length"
                     type="button"
                     :class="
                         cn(
@@ -189,12 +218,15 @@ const summary = computed(() => {
                 </button>
             </div>
             <div class="p-5">
-                <p class="mb-5 text-xs text-muted-foreground">
+                <p
+                    v-if="tab === 'content'"
+                    class="mb-5 text-xs text-muted-foreground"
+                >
                     {{ definition.description }}
                 </p>
                 <FieldList
-                    v-if="tab === 'content'"
-                    :fields="definition.fields"
+                    v-if="tab !== 'style'"
+                    :fields="tab === 'content' ? contentFields : imageFields"
                     :model-value="block.data"
                     :errors="errors"
                     :error-path="`blocks.${index}.data`"

@@ -2,6 +2,7 @@
 import type { FormDataConvertible } from '@inertiajs/core';
 import { Wand2 } from '@lucide/vue';
 import { computed } from 'vue';
+import type { PropType } from 'vue';
 import IconPicker from '@/components/cms/IconPicker.vue';
 import MediaPicker from '@/components/cms/MediaPicker.vue';
 import RepeaterField from '@/components/cms/RepeaterField.vue';
@@ -14,14 +15,21 @@ import { useEditingLocale } from '@/composables/useEditingLocale';
 import { cn } from '@/lib/utils';
 import type { FieldDefinition, FieldValues, Translatable } from '@/types/cms';
 
-const props = defineProps<{
-    field: FieldDefinition;
-    modelValue: FormDataConvertible;
-    values: FieldValues;
-    errors: Record<string, string>;
-    errorPath: string;
-    disabled?: boolean;
-}>();
+const props = defineProps({
+    field: { type: Object as PropType<FieldDefinition>, required: true },
+    // Keep empty strings intact when the field can also hold a boolean.
+    modelValue: {
+        type: null as unknown as PropType<FormDataConvertible>,
+        required: true,
+    },
+    values: { type: Object as PropType<FieldValues>, required: true },
+    errors: {
+        type: Object as PropType<Record<string, string>>,
+        required: true,
+    },
+    errorPath: { type: String, required: true },
+    disabled: Boolean,
+});
 
 const emit = defineEmits<{
     'update:modelValue': [value: FormDataConvertible];
@@ -261,7 +269,7 @@ function generateSlug(): void {
 
         <MediaPicker
             v-else-if="field.type === 'image'"
-            :model-value="(modelValue as string | null) ?? null"
+            :model-value="typeof modelValue === 'string' ? modelValue : null"
             :disabled="disabled"
             @update:model-value="emit('update:modelValue', $event)"
         />
