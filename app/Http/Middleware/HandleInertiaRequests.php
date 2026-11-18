@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Cms\SettingsRegistry;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -40,8 +42,23 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+                'can' => [
+                    'manageContent' => $request->user()?->can('manage-content') ?? false,
+                    'manageSettings' => $request->user()?->can('manage-settings') ?? false,
+                ],
             ],
+            'locale' => app()->getLocale(),
+            'fallbackLocale' => config('app.fallback_locale'),
+            'mediaBaseUrl' => rtrim(Storage::disk('public')->url(''), '/'),
+            'siteLogo' => $this->siteLogoUrl(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    private function siteLogoUrl(): ?string
+    {
+        $logo = app(SettingsRegistry::class)->values('site')['logo'] ?? null;
+
+        return is_string($logo) && $logo !== '' ? Storage::disk('public')->url($logo) : null;
     }
 }

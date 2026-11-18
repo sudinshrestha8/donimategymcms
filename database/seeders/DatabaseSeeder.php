@@ -15,11 +15,19 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::factory()->superAdmin()->create([
+            'name' => 'Site Administrator',
+            'email' => 'admin@asianhitvillage.com.np',
+        ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            MediaSeeder::class,
+            SettingsSeeder::class,
+            BrandSeeder::class,
+            ClientSeeder::class,
+            ProjectSeeder::class,
+            PostSeeder::class,
+            PageSeeder::class,
         ]);
     }
 }

@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { home } from '@/routes';
+
+const logo = usePage().props.siteLogo;
 
 defineProps<{
     title?: string;
@@ -20,7 +22,14 @@ defineProps<{
                         :href="home()"
                         class="flex flex-col items-center gap-2 font-medium"
                     >
+                        <img
+                            v-if="logo"
+                            :src="logo"
+                            alt=""
+                            class="mb-1 h-24 w-auto object-contain"
+                        />
                         <div
+                            v-else
                             class="mb-1 flex h-9 w-9 items-center justify-center rounded-md"
                         >
                             <AppLogoIcon

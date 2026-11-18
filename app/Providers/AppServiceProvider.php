@@ -2,9 +2,14 @@
 
 namespace App\Providers;
 
+use App\Cms\BlockRegistry;
+use App\Cms\ResourceRegistry;
+use App\Cms\SettingsRegistry;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -15,7 +20,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(BlockRegistry::class);
+        $this->app->singleton(ResourceRegistry::class);
+        $this->app->singleton(SettingsRegistry::class);
     }
 
     /**
@@ -24,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureGates();
     }
 
     /**
@@ -46,5 +54,14 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Register the role based abilities used by the CMS.
+     */
+    protected function configureGates(): void
+    {
+        Gate::define('manage-content', fn (User $user): bool => $user->role->canManageContent());
+        Gate::define('manage-settings', fn (User $user): bool => $user->role->canManageSettings());
     }
 }

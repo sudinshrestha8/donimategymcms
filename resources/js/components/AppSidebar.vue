@@ -1,6 +1,20 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid } from '@lucide/vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import {
+    Boxes,
+    Briefcase,
+    Building2,
+    ExternalLink,
+    FileText,
+    Handshake,
+    Image,
+    LayoutGrid,
+    Menu,
+    Newspaper,
+    Palette,
+    PanelBottom,
+} from '@lucide/vue';
+import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -14,28 +28,40 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { dashboard, home } from '@/routes';
+import { index as collectionsIndex } from '@/routes/admin/collections';
+import { index as mediaIndex } from '@/routes/admin/media';
+import { index as pagesIndex } from '@/routes/admin/pages';
+import { edit as settingsEdit } from '@/routes/admin/settings';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
+const canManageSettings = computed(
+    () => usePage().props.auth.can.manageSettings,
+);
+
+const contentNavItems: NavItem[] = [
+    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+    { title: 'Pages', href: pagesIndex(), icon: FileText },
+    { title: 'Projects', href: collectionsIndex('projects'), icon: Briefcase },
     {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
+        title: 'News & notices',
+        href: collectionsIndex('posts'),
+        icon: Newspaper,
     },
+    { title: 'Brands', href: collectionsIndex('brands'), icon: Boxes },
+    { title: 'Clients', href: collectionsIndex('clients'), icon: Handshake },
+    { title: 'Media library', href: mediaIndex(), icon: Image },
+];
+
+const settingsNavItems: NavItem[] = [
+    { title: 'Company info', href: settingsEdit('site'), icon: Building2 },
+    { title: 'Theme', href: settingsEdit('theme'), icon: Palette },
+    { title: 'Navigation', href: settingsEdit('navigation'), icon: Menu },
+    { title: 'Footer', href: settingsEdit('footer'), icon: PanelBottom },
 ];
 
 const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
-    },
+    { title: 'View website', href: home.url(), icon: ExternalLink },
 ];
 </script>
 
@@ -54,7 +80,12 @@ const footerNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" />
+            <NavMain label="Content" :items="contentNavItems" />
+            <NavMain
+                v-if="canManageSettings"
+                label="Website settings"
+                :items="settingsNavItems"
+            />
         </SidebarContent>
 
         <SidebarFooter>

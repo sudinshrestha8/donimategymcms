@@ -59,6 +59,47 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    --color-site-primary: var(--site-primary);
+    --color-site-primary-dark: var(--site-primary-dark);
+    --color-site-accent: var(--site-accent);
+    --color-site-secondary: var(--site-secondary);
+    --color-site-success: var(--site-success);
+    --color-site-teal: var(--site-teal);
+    --color-site-ink: var(--site-text);
+    --color-site-muted: var(--site-text-muted);
+    --color-site-soft: var(--site-bg-soft);
+    --color-site-border: var(--site-border);
+    --color-site-dark: var(--site-dark);
+
+    --font-heading: var(--site-font-heading);
+    --font-body: var(--site-font-body);
+
+    --radius-card: var(--site-radius);
+    --radius-button: var(--site-button-radius);
+
+    --shadow-card: 0 6px 24px
+        color-mix(in srgb, var(--site-primary-dark) 10%, transparent);
+    --shadow-card-hover: 0 14px 40px
+        color-mix(in srgb, var(--site-primary-dark) 16%, transparent);
+}
+
+:root {
+    --site-primary: #1f4e9e;
+    --site-primary-dark: #12306b;
+    --site-accent: #f58220;
+    --site-secondary: #6b3fa0;
+    --site-success: #2e9e4f;
+    --site-teal: #1496a6;
+    --site-text: #1a2233;
+    --site-text-muted: #5b6577;
+    --site-bg-soft: #f3f7fc;
+    --site-border: #dde5f0;
+    --site-dark: #0b1b3f;
+    --site-font-heading: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    --site-font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --site-radius: 16px;
+    --site-button-radius: 12px;
 }
 
 :root {
@@ -139,5 +180,44 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+@layer components {
+    .site-container {
+        @apply mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8;
+    }
+}
+
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+        opacity 0.6s ease,
+        transform 0.6s ease;
+}
+
+.reveal-visible {
+    opacity: 1;
+    transform: none;
+}
+
+@keyframes site-marquee {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.animate-marquee {
+    animation: site-marquee 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-marquee {
+        animation: none;
     }
 }
