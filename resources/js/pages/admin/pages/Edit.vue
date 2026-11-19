@@ -125,12 +125,6 @@ function removeBlock(index: number): void {
 }
 
 function onDragStart(event: DragEvent, index: number): void {
-    if (!(event.target as HTMLElement).closest('[data-drag-handle]')) {
-        event.preventDefault();
-
-        return;
-    }
-
     draggingIndex.value = index;
     event.dataTransfer?.setData('text/plain', String(index));
 }
@@ -232,9 +226,7 @@ function submit(): void {
                 <div
                     v-for="(block, index) in blocks"
                     :key="block.id"
-                    :draggable="canEdit"
                     :class="draggingIndex === index ? 'opacity-40' : ''"
-                    @dragstart="onDragStart($event, index)"
                     @dragover.prevent
                     @drop.prevent="onDrop(index)"
                     @dragend="draggingIndex = null"
@@ -247,6 +239,7 @@ function submit(): void {
                         :total="blocks.length"
                         :errors="errors"
                         :disabled="!canEdit"
+                        @drag-start="onDragStart($event, index)"
                         @move="moveBlock(index, index + $event)"
                         @duplicate="duplicateBlock(index)"
                         @remove="removeBlock(index)"

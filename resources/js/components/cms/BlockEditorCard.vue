@@ -35,6 +35,7 @@ const props = defineProps<{
 const block = defineModel<StoredBlock>({ required: true });
 
 const emit = defineEmits<{
+    dragStart: [event: DragEvent];
     move: [direction: -1 | 1];
     duplicate: [];
     remove: [];
@@ -95,7 +96,8 @@ const summary = computed(() => {
                 v-if="!disabled"
                 class="cursor-grab text-muted-foreground active:cursor-grabbing"
                 title="Drag to reorder"
-                data-drag-handle
+                draggable="true"
+                @dragstart="emit('dragStart', $event)"
             >
                 <GripVertical class="size-4" />
             </span>
