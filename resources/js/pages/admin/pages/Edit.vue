@@ -4,14 +4,12 @@ import { ExternalLink, LayoutTemplate, Plus } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import BlockEditorCard from '@/components/cms/BlockEditorCard.vue';
 import BlockLibrary from '@/components/cms/BlockLibrary.vue';
-import LocaleSwitcher from '@/components/cms/LocaleSwitcher.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { provideEditingLocale } from '@/composables/useEditingLocale';
 import { cloneData } from '@/lib/clone';
 import { index as pagesIndex, store, update } from '@/routes/admin/pages';
 import type {
@@ -44,7 +42,6 @@ defineOptions({
 });
 
 const canEdit = computed(() => usePage().props.auth.can.manageContent);
-const locale = provideEditingLocale();
 const libraryOpen = ref(false);
 const draggingIndex = ref<number | null>(null);
 
@@ -146,15 +143,11 @@ function slugify(value: string): string {
 
 function onTitleInput(value: string | number): void {
     const text = String(value);
-    const previousSlug = slugify(form.title[locale.value] ?? '');
+    const previousSlug = slugify(form.title.en);
 
-    form.title = { ...form.title, [locale.value]: text };
+    form.title.en = text;
 
-    if (
-        !props.page &&
-        locale.value === 'en' &&
-        (form.slug === '' || form.slug === previousSlug)
-    ) {
+    if (!props.page && (form.slug === '' || form.slug === previousSlug)) {
         form.slug = slugify(text);
     }
 }
@@ -203,7 +196,6 @@ function submit(): void {
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <LocaleSwitcher v-model="locale" />
                 <Button v-if="page" variant="outline" as-child>
                     <a :href="page.url" target="_blank" rel="noopener">
                         <ExternalLink />
@@ -276,15 +268,10 @@ function submit(): void {
                 <div class="space-y-4 rounded-xl border bg-card p-5">
                     <h2 class="font-semibold">Page settings</h2>
                     <div class="grid gap-2">
-                        <Label for="page-title"
-                            >Title ({{ locale.toUpperCase() }})</Label
-                        >
+                        <Label for="page-title">Title</Label>
                         <Input
                             id="page-title"
-                            :model-value="form.title[locale] ?? ''"
-                            :placeholder="
-                                locale === 'np' ? (form.title.en ?? '') : ''
-                            "
+                            :model-value="form.title.en"
                             :disabled="!canEdit"
                             @update:model-value="onTitleInput"
                         />
@@ -333,12 +320,10 @@ function submit(): void {
                 <div class="space-y-4 rounded-xl border bg-card p-5">
                     <h2 class="font-semibold">Search engines</h2>
                     <div class="grid gap-2">
-                        <Label for="seo-title"
-                            >SEO title ({{ locale.toUpperCase() }})</Label
-                        >
+                        <Label for="seo-title">SEO title</Label>
                         <Input
                             id="seo-title"
-                            v-model="form.seo.title[locale]"
+                            v-model="form.seo.title.en"
                             :disabled="!canEdit"
                             maxlength="70"
                         />
@@ -351,12 +336,10 @@ function submit(): void {
                         />
                     </div>
                     <div class="grid gap-2">
-                        <Label for="seo-description"
-                            >Description ({{ locale.toUpperCase() }})</Label
-                        >
+                        <Label for="seo-description">Description</Label>
                         <textarea
                             id="seo-description"
-                            v-model="form.seo.description[locale]"
+                            v-model="form.seo.description.en"
                             rows="3"
                             maxlength="300"
                             :disabled="!canEdit"

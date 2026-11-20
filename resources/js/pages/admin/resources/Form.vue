@@ -3,11 +3,9 @@ import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { ExternalLink, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FieldList from '@/components/cms/FieldList.vue';
-import LocaleSwitcher from '@/components/cms/LocaleSwitcher.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { provideEditingLocale } from '@/composables/useEditingLocale';
 import { destroy, index, store, update } from '@/routes/admin/collections';
 import { cloneData } from '@/lib/clone';
 import type {
@@ -32,7 +30,6 @@ defineOptions({
 });
 
 const canEdit = computed(() => usePage().props.auth.can.manageContent);
-const locale = provideEditingLocale();
 const values = ref<FieldValues>(cloneData(props.values));
 const form = useForm({});
 
@@ -77,16 +74,15 @@ function remove(): void {
 </script>
 
 <template>
-    <Head :title="title" />
-
     <form
         class="flex flex-1 flex-col gap-6 p-4 md:p-6"
         @submit.prevent="submit"
     >
+        <Head :title="title" />
+
         <div class="flex flex-wrap items-start justify-between gap-4">
             <Heading :title="title" :description="resource.label" />
             <div class="flex flex-wrap items-center gap-2">
-                <LocaleSwitcher v-model="locale" />
                 <Button v-if="record?.public_url" variant="outline" as-child>
                     <a :href="record.public_url" target="_blank" rel="noopener">
                         <ExternalLink />

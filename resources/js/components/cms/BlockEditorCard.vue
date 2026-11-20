@@ -14,7 +14,6 @@ import FieldList from '@/components/cms/FieldList.vue';
 import DynamicIcon from '@/components/site/DynamicIcon.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useEditingLocale } from '@/composables/useEditingLocale';
 import { cn } from '@/lib/utils';
 import type {
     BlockDefinition,
@@ -41,7 +40,6 @@ const emit = defineEmits<{
     remove: [];
 }>();
 
-const locale = useEditingLocale();
 const expanded = ref(false);
 const tab = ref<'content' | 'images' | 'style'>('content');
 const contentFields = computed(
@@ -70,7 +68,7 @@ const errorCount = computed(
 const summary = computed(() => {
     for (const key of ['headline', 'title', 'eyebrow']) {
         const value = block.value.data[key] as Translatable | undefined;
-        const text = value?.[locale.value] || value?.en;
+        const text = value?.en;
 
         if (text) {
             return text;
