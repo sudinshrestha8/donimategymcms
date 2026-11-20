@@ -42,6 +42,7 @@ class HeroBlock extends Block
             Field::image('image')->label('Background image'),
             Field::select('variant', [
                 'split' => 'Text left, image right',
+                'full_width' => 'Text left, full-width background',
                 'centered' => 'Centered over image',
             ])->default('split')->required(),
             Field::repeater('highlights', [

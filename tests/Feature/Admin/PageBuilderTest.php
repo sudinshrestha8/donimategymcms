@@ -4,6 +4,7 @@ use App\Enums\PublishStatus;
 use App\Models\Page;
 use App\Models\User;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 
 /**
  * @param  array<string, mixed>  $overrides
@@ -69,6 +70,25 @@ test('pages reject unknown block types', function () {
     $this->actingAs($editor)
         ->post(route('admin.pages.store'), $payload)
         ->assertSessionHasErrors('blocks.0.type');
+});
+
+test('editors can publish a full-width hero background on the home page', function () {
+    $editor = User::factory()->editor()->create();
+    $home = Page::factory()->home()->create();
+    $payload = pagePayload(['slug' => Page::HOME_SLUG]);
+    $payload['blocks'][0]['data']['variant'] = 'full_width';
+    $payload['blocks'][0]['data']['image'] = 'media/hero-background.webp';
+
+    $this->actingAs($editor)
+        ->put(route('admin.pages.update', $home), $payload)
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('admin.pages.edit', $home));
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('blocks.0.data.variant', 'full_width')
+            ->where('blocks.0.data.image', 'media/hero-background.webp'));
 });
 
 test('block data is validated against the block schema', function () {
