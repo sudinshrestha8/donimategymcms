@@ -44,21 +44,38 @@ const styles: Record<string, string> = {
                     )
                 "
             >
-                <svg
-                    class="absolute inset-x-0 bottom-0 -z-10 h-2/3 w-full text-white/[0.06]"
-                    viewBox="0 0 1200 300"
-                    preserveAspectRatio="none"
+                <div
+                    v-if="image"
+                    class="pointer-events-none absolute inset-0 -z-10"
                     aria-hidden="true"
                 >
-                    <path
-                        fill="currentColor"
-                        d="M0 300V180l150-90 120 70 180-130 160 120 140-80 170 100 140-70 140 60v140Z"
+                    <img
+                        :src="image"
+                        alt=""
+                        class="size-full object-cover"
+                        loading="lazy"
                     />
-                </svg>
-                <div
-                    class="pointer-events-none absolute -top-20 -right-20 -z-10 size-72 rounded-full bg-site-accent/30 blur-3xl"
-                    aria-hidden="true"
-                />
+                    <div
+                        class="absolute inset-0 bg-site-dark/75 lg:bg-transparent lg:bg-linear-to-r lg:from-site-dark/90 lg:via-site-dark/75 lg:to-site-dark/60"
+                    />
+                </div>
+                <template v-else>
+                    <svg
+                        class="absolute inset-x-0 bottom-0 -z-10 h-2/3 w-full text-white/[0.06]"
+                        viewBox="0 0 1200 300"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                    >
+                        <path
+                            fill="currentColor"
+                            d="M0 300V180l150-90 120 70 180-130 160 120 140-80 170 100 140-70 140 60v140Z"
+                        />
+                    </svg>
+                    <div
+                        class="pointer-events-none absolute -top-20 -right-20 -z-10 size-72 rounded-full bg-site-accent/30 blur-3xl"
+                        aria-hidden="true"
+                    />
+                </template>
 
                 <div class="grid items-center gap-10 lg:grid-cols-12">
                     <div :class="image ? 'lg:col-span-7' : 'lg:col-span-8'">
@@ -90,13 +107,6 @@ const styles: Record<string, string> = {
                             )
                         "
                     >
-                        <img
-                            v-if="image"
-                            :src="image"
-                            alt=""
-                            class="mb-4 hidden max-h-56 w-full rounded-card object-cover lg:block"
-                            loading="lazy"
-                        />
                         <SiteButton
                             v-if="
                                 block.data.primary_cta_url &&

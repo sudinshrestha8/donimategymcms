@@ -18,7 +18,7 @@ type HeroData = {
     secondary_cta_label: TranslatableValue;
     secondary_cta_url: string | null;
     image: string | null;
-    variant: 'split' | 'centered';
+    variant: 'split' | 'full_width' | 'centered';
     highlights: {
         icon: string | null;
         title: TranslatableValue;
@@ -33,6 +33,9 @@ const { t, mediaUrl } = useTranslate();
 const data = computed(() => props.block.data);
 const image = computed(() => mediaUrl(data.value.image));
 const centered = computed(() => data.value.variant === 'centered');
+const fullWidthBackground = computed(
+    () => data.value.variant === 'full_width' && Boolean(image.value),
+);
 const taglineParts = computed(() =>
     t(data.value.tagline)
         .split('|')
@@ -47,7 +50,9 @@ const taglineParts = computed(() =>
         :class="
             cn(
                 'relative isolate overflow-hidden',
-                centered ? 'bg-site-dark text-white' : 'bg-site-soft',
+                centered && 'bg-site-dark text-white',
+                !centered && !fullWidthBackground && 'bg-site-soft',
+                fullWidthBackground && 'bg-white',
                 block.settings.hide_on_mobile && 'hidden md:block',
             )
         "
@@ -56,7 +61,11 @@ const taglineParts = computed(() =>
             :class="
                 cn(
                     'absolute inset-0 -z-10',
-                    !centered && 'lg:left-auto lg:w-[56%]',
+                    !centered &&
+                        !fullWidthBackground &&
+                        'lg:left-auto lg:w-[56%]',
+                    fullWidthBackground &&
+                        'bottom-auto h-[clamp(17rem,65svh,34rem)] lg:bottom-0 lg:h-auto',
                 )
             "
         >
@@ -64,11 +73,21 @@ const taglineParts = computed(() =>
                 v-if="image"
                 :src="image"
                 alt=""
-                class="h-full w-full object-cover"
+                :class="
+                    cn(
+                        'h-full w-full object-cover',
+                        fullWidthBackground && 'object-[75%_bottom]',
+                    )
+                "
                 fetchpriority="high"
             />
             <HimalayaArt v-else />
             <div
+                v-if="fullWidthBackground"
+                class="absolute inset-0 bg-linear-to-b from-white/35 via-white/55 via-60% to-white lg:hidden"
+            />
+            <div
+                v-else
                 :class="
                     cn(
                         'absolute inset-0',
@@ -83,7 +102,10 @@ const taglineParts = computed(() =>
         <div
             :class="
                 cn(
-                    'site-container relative grid gap-12 pt-16 pb-28 md:pt-24 lg:pb-36',
+                    'site-container relative grid gap-12',
+                    fullWidthBackground
+                        ? 'pt-[clamp(1.5rem,5svh,4.5rem)] pb-[clamp(2rem,5svh,4rem)]'
+                        : 'pt-16 pb-28 md:pt-24 lg:pb-36',
                     centered ? 'text-center' : 'lg:grid-cols-12',
                 )
             "
@@ -102,7 +124,8 @@ const taglineParts = computed(() =>
                     v-reveal
                     :class="
                         cn(
-                            'mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold tracking-[0.12em] uppercase',
+                            'inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold tracking-[0.12em] uppercase',
+                            fullWidthBackground ? 'mb-4' : 'mb-6',
                             centered
                                 ? 'border-white/20 bg-white/10 text-white'
                                 : 'border-site-primary/15 bg-white text-site-primary shadow-sm',
@@ -124,7 +147,10 @@ const taglineParts = computed(() =>
                     v-reveal="80"
                     :class="
                         cn(
-                            'font-heading text-4xl leading-[1.1] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]',
+                            'font-heading text-4xl leading-[1.1] font-extrabold tracking-tight text-balance sm:text-5xl',
+                            fullWidthBackground
+                                ? 'lg:text-[clamp(2.5rem,6svh,3.5rem)]'
+                                : 'lg:text-[3.5rem]',
                             centered ? 'text-white' : 'text-site-primary-dark',
                         )
                     "
@@ -165,7 +191,8 @@ const taglineParts = computed(() =>
                     v-reveal="200"
                     :class="
                         cn(
-                            'mt-6 max-w-2xl text-lg leading-relaxed text-pretty',
+                            'max-w-2xl text-lg leading-relaxed text-pretty',
+                            fullWidthBackground ? 'mt-4' : 'mt-6',
                             centered
                                 ? 'mx-auto text-white/80'
                                 : 'text-site-muted',
@@ -179,7 +206,8 @@ const taglineParts = computed(() =>
                     v-reveal="260"
                     :class="
                         cn(
-                            'mt-9 flex flex-wrap gap-4',
+                            'flex flex-wrap gap-4',
+                            fullWidthBackground ? 'mt-6' : 'mt-9',
                             centered && 'justify-center',
                         )
                     "
@@ -210,7 +238,8 @@ const taglineParts = computed(() =>
                     v-if="data.highlights?.length"
                     :class="
                         cn(
-                            'mt-12 grid gap-4 sm:grid-cols-2',
+                            'grid gap-4 sm:grid-cols-2',
+                            fullWidthBackground ? 'mt-7' : 'mt-12',
                             data.highlights.length > 2 && 'xl:grid-cols-3',
                             centered && 'text-left',
                         )
@@ -246,6 +275,7 @@ const taglineParts = computed(() =>
         </div>
 
         <svg
+            v-if="!fullWidthBackground"
             class="absolute inset-x-0 bottom-0 h-16 w-full text-white md:h-24"
             viewBox="0 0 1440 120"
             preserveAspectRatio="none"
