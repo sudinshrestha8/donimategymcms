@@ -3,7 +3,6 @@ import { ChevronDown, ChevronUp, Copy, Plus, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FieldList from '@/components/cms/FieldList.vue';
 import { Button } from '@/components/ui/button';
-import { useEditingLocale } from '@/composables/useEditingLocale';
 import { cn } from '@/lib/utils';
 import { cloneData } from '@/lib/clone';
 import type { FieldDefinition, FieldValues, Translatable } from '@/types/cms';
@@ -20,7 +19,6 @@ const emit = defineEmits<{
     'update:modelValue': [value: FieldValues[]];
 }>();
 
-const locale = useEditingLocale();
 const expanded = ref<Set<number>>(new Set());
 
 const canAdd = computed(
@@ -50,9 +48,7 @@ function summary(item: FieldValues, index: number): string {
         }
 
         if (value && typeof value === 'object' && !Array.isArray(value)) {
-            const text =
-                (value as Translatable)[locale.value] ||
-                (value as Translatable).en;
+            const text = (value as Translatable).en;
 
             if (text) {
                 return text;

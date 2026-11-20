@@ -2,11 +2,9 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import FieldList from '@/components/cms/FieldList.vue';
-import LocaleSwitcher from '@/components/cms/LocaleSwitcher.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { provideEditingLocale } from '@/composables/useEditingLocale';
 import { cn } from '@/lib/utils';
 import { edit, update } from '@/routes/admin/settings';
 import { cloneData } from '@/lib/clone';
@@ -31,7 +29,6 @@ defineOptions({
     }),
 });
 
-const locale = provideEditingLocale();
 const values = ref<FieldValues>(cloneData(props.values));
 const form = useForm({});
 
@@ -43,21 +40,18 @@ function submit(): void {
 </script>
 
 <template>
-    <Head :title="group.label" />
-
     <form
         class="flex flex-1 flex-col gap-6 p-4 md:p-6"
         @submit.prevent="submit"
     >
+        <Head :title="group.label" />
+
         <div class="flex flex-wrap items-start justify-between gap-4">
             <Heading :title="group.label" :description="group.description" />
-            <div class="flex items-center gap-2">
-                <LocaleSwitcher v-model="locale" />
-                <Button type="submit" :disabled="form.processing">
-                    <Spinner v-if="form.processing" />
-                    Save changes
-                </Button>
-            </div>
+            <Button type="submit" :disabled="form.processing">
+                <Spinner v-if="form.processing" />
+                Save changes
+            </Button>
         </div>
 
         <nav class="flex flex-wrap gap-1 border-b">

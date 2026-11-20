@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useEditingLocale } from '@/composables/useEditingLocale';
 import { cn } from '@/lib/utils';
 import type { FieldDefinition, FieldValues, Translatable } from '@/types/cms';
 
@@ -35,7 +34,6 @@ const emit = defineEmits<{
     'update:modelValue': [value: FormDataConvertible];
 }>();
 
-const locale = useEditingLocale();
 const inputId = computed(() => `field-${props.errorPath.replace(/\./g, '-')}`);
 
 const error = computed(
@@ -54,35 +52,22 @@ const translation = computed<Translatable>(() =>
           },
 );
 
-const missingTranslation = computed(
-    () =>
-        props.field.translatable &&
-        !!translation.value.en &&
-        !translation.value.np,
-);
-
 const textValue = computed<string>({
     get: () =>
         props.field.translatable
-            ? (translation.value[locale.value] ?? '')
+            ? (translation.value.en ?? '')
             : ((props.modelValue as string | null) ?? ''),
     set: (value) => {
         if (props.field.translatable) {
             emit('update:modelValue', {
                 ...translation.value,
-                [locale.value]: value,
+                en: value,
             });
         } else {
             emit('update:modelValue', value);
         }
     },
 });
-
-const fallbackPlaceholder = computed(() =>
-    props.field.translatable && locale.value !== 'en'
-        ? (translation.value.en ?? props.field.placeholder ?? '')
-        : (props.field.placeholder ?? ''),
-);
 
 const inputClass =
     'w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30';
@@ -109,33 +94,10 @@ function generateSlug(): void {
 
 <template>
     <div class="grid gap-2">
-        <div
-            v-if="field.type !== 'toggle'"
-            class="flex items-center justify-between gap-2"
-        >
-            <Label :for="inputId">
-                {{ field.label }}
-                <span v-if="field.required" class="text-destructive">*</span>
-            </Label>
-            <span
-                v-if="field.translatable"
-                :class="
-                    cn(
-                        'rounded px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase',
-                        missingTranslation
-                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
-                            : 'bg-muted text-muted-foreground',
-                    )
-                "
-                :title="
-                    missingTranslation
-                        ? 'Nepali translation missing; English will be shown.'
-                        : undefined
-                "
-            >
-                {{ locale }}{{ missingTranslation ? ' · NP missing' : '' }}
-            </span>
-        </div>
+        <Label v-if="field.type !== 'toggle'" :for="inputId">
+            {{ field.label }}
+            <span v-if="field.required" class="text-destructive">*</span>
+        </Label>
 
         <template v-if="['text', 'url'].includes(field.type)">
             <Input
@@ -143,7 +105,7 @@ function generateSlug(): void {
                 v-model="textValue"
                 :type="field.type === 'url' ? 'text' : 'text'"
                 :placeholder="
-                    fallbackPlaceholder ||
+                    field.placeholder ||
                     (field.type === 'url' ? '/about or https://…' : '')
                 "
                 :disabled="disabled"
@@ -176,7 +138,7 @@ function generateSlug(): void {
             :id="inputId"
             v-model="textValue"
             :rows="field.rows ?? 3"
-            :placeholder="fallbackPlaceholder"
+            :placeholder="field.placeholder ?? ''"
             :disabled="disabled"
             :aria-invalid="!!error"
             :class="inputClass"
