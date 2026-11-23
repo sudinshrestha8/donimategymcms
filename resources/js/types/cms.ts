@@ -8,6 +8,12 @@ export type Translatable = {
 
 export type TranslatableValue = Translatable | string | null | undefined;
 
+export type SectionHeadingData = {
+    eyebrow?: TranslatableValue;
+    title?: TranslatableValue;
+    subtitle?: TranslatableValue;
+};
+
 export type FieldType =
     | 'text'
     | 'textarea'
@@ -41,6 +47,7 @@ export type FieldDefinition = {
     source?: string;
     alignmentSource?: string;
     maxItems?: number;
+    reorderable?: boolean;
     options?: FieldOption[];
     fields?: FieldDefinition[];
     default?: FormDataConvertible;

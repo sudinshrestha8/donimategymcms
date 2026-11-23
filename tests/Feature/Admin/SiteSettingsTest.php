@@ -55,3 +55,28 @@ test('theme colours must be hex values', function () {
         ->put(route('admin.settings.update', 'theme'), [...$theme, 'primary' => 'red; background:url(x)'])
         ->assertSessionHasErrors('primary');
 });
+
+test('saving header navigation keeps the submitted menu and dropdown order on the public site', function () {
+    $admin = User::factory()->admin()->create();
+    Page::factory()->home()->create();
+    $items = [
+        [
+            'label' => ['en' => 'Services'],
+            'children' => [
+                ['label' => ['en' => 'Training'], 'url' => '/training'],
+                ['label' => ['en' => 'Software'], 'url' => '/software'],
+            ],
+        ],
+        ['label' => ['en' => 'Home'], 'url' => '/'],
+        ['label' => ['en' => 'About'], 'url' => '/about'],
+    ];
+
+    $this->actingAs($admin)
+        ->put(route('admin.settings.update', 'navigation'), ['items' => $items])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('admin.settings.edit', 'navigation'));
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('navigation.items', $items));
+});

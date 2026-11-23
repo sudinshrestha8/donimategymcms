@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
             ProjectSeeder::class,
             PostSeeder::class,
             PageSeeder::class,
+            HomeMediaSectionsSeeder::class,
         ]);
     }
 }

@@ -18,7 +18,7 @@ class NavigationSettings extends SettingsGroup
 
     public function description(): string
     {
-        return 'Main menu items, dropdowns and the header call-to-action button.';
+        return 'Drag menu and dropdown items by their handles to reorder them, then save your changes.';
     }
 
     public function fields(): array
@@ -31,8 +31,8 @@ class NavigationSettings extends SettingsGroup
                     Field::text('label')->translatable()->required()->half(),
                     Field::url('url')->required()->half(),
                     Field::text('description')->translatable(),
-                ])->label('Dropdown items')->max(10),
-            ])->label('Menu items')->max(10),
+                ])->label('Dropdown items')->max(10)->reorderable(),
+            ])->label('Menu items')->max(10)->reorderable(),
             Field::text('cta_label')->label('Button label')->translatable()->half(),
             Field::url('cta_url')->label('Button link')->half(),
         ];
