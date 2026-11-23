@@ -48,3 +48,17 @@ function something()
 {
     // ..
 }
+
+/**
+ * Encode block nodes the way the CMS rich text editor stores them.
+ *
+ * @param  list<array<string, mixed>>  $content
+ */
+function richTextDocument(array $content): string
+{
+    return json_encode([
+        'format' => 'tiptap',
+        'version' => 1,
+        'doc' => ['type' => 'doc', 'content' => $content],
+    ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+}

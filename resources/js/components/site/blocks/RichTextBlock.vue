@@ -39,6 +39,7 @@ const { t } = useTranslate();
                 v-reveal="100"
                 :text="t(block.data.body)"
                 :inverted="inverted"
+                formatted
                 :class="
                     cn(
                         'text-base md:text-lg',

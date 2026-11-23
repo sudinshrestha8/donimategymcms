@@ -2,6 +2,7 @@
 
 namespace App\Cms\Fields;
 
+use App\Rules\RichTextContent;
 use App\Rules\SafeUrl;
 use Closure;
 use Illuminate\Support\Str;
@@ -43,6 +44,8 @@ final class Field
 
     private ?string $source = null;
 
+    private ?string $alignmentSource = null;
+
     private function __construct(
         public readonly string $name,
         public readonly FieldType $type,
@@ -66,7 +69,7 @@ final class Field
 
     public static function richText(string $name): self
     {
-        $field = new self($name, FieldType::Textarea);
+        $field = new self($name, FieldType::RichText);
         $field->rows = 10;
         $field->maxLength = 50000;
 
@@ -200,6 +203,16 @@ final class Field
         return $this;
     }
 
+    /**
+     * Rich text paragraphs without their own alignment follow the value of this sibling field.
+     */
+    public function inheritAlignmentFrom(string $field): self
+    {
+        $this->alignmentSource = $field;
+
+        return $this;
+    }
+
     public function half(): self
     {
         $this->width = 'half';
@@ -241,8 +254,9 @@ final class Field
             'help' => $this->help,
             'placeholder' => $this->placeholder,
             'width' => $this->width,
-            'rows' => $this->type === FieldType::Textarea ? $this->rows : null,
+            'rows' => in_array($this->type, [FieldType::Textarea, FieldType::RichText], true) ? $this->rows : null,
             'source' => $this->source,
+            'alignmentSource' => $this->alignmentSource,
             'maxItems' => $this->maxItems,
             'options' => $this->type === FieldType::Select
                 ? collect($this->options())->map(fn (string $label, int|string $value): array => ['value' => $value, 'label' => $label])->values()->all()
@@ -281,13 +295,13 @@ final class Field
         if ($this->translatable) {
             return [
                 $path => [$presence, 'array'],
-                "{$path}.en" => [$presence, 'string', "max:{$this->maxLength}"],
-                "{$path}.np" => ['nullable', 'string', "max:{$this->maxLength}"],
+                "{$path}.en" => [$presence, ...$this->textRules($this->required)],
+                "{$path}.np" => ['nullable', ...$this->textRules(false)],
             ];
         }
 
         $rules = match ($this->type) {
-            FieldType::Text, FieldType::Textarea => [$presence, 'string', "max:{$this->maxLength}"],
+            FieldType::Text, FieldType::Textarea, FieldType::RichText => [$presence, ...$this->textRules($this->required)],
             FieldType::Slug => [$presence, 'string', 'max:255', 'alpha_dash:ascii'],
             FieldType::Url, FieldType::Image => [$presence, 'string', 'max:2048', new SafeUrl],
             FieldType::Number => [$presence, 'numeric'],
@@ -336,6 +350,18 @@ final class Field
         }
 
         return $attributes;
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    private function textRules(bool $required): array
+    {
+        if ($this->type === FieldType::RichText) {
+            return ['string', new RichTextContent($this->maxLength, $required)];
+        }
+
+        return ['string', "max:{$this->maxLength}"];
     }
 
     private function path(string $prefix): string

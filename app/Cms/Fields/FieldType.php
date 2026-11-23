@@ -6,6 +6,7 @@ enum FieldType: string
 {
     case Text = 'text';
     case Textarea = 'textarea';
+    case RichText = 'rich_text';
     case Slug = 'slug';
     case Number = 'number';
     case Toggle = 'toggle';

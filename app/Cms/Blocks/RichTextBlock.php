@@ -31,7 +31,7 @@ class RichTextBlock extends Block
         return [
             Field::text('eyebrow')->translatable(),
             Field::text('title')->translatable(),
-            Field::richText('body')->translatable()->required()->help('Separate paragraphs with a blank line. Lines starting with "- " become bullet points.'),
+            Field::richText('body')->translatable()->required()->inheritAlignmentFrom('align'),
             Field::select('width', ['narrow' => 'Narrow', 'wide' => 'Wide'])->default('narrow')->required(),
             Field::select('align', ['left' => 'Left', 'center' => 'Center'])->default('left')->required(),
         ];

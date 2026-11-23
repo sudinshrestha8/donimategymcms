@@ -11,6 +11,7 @@ export type TranslatableValue = Translatable | string | null | undefined;
 export type FieldType =
     | 'text'
     | 'textarea'
+    | 'rich_text'
     | 'slug'
     | 'number'
     | 'toggle'
@@ -38,6 +39,7 @@ export type FieldDefinition = {
     width?: 'full' | 'half';
     rows?: number;
     source?: string;
+    alignmentSource?: string;
     maxItems?: number;
     options?: FieldOption[];
     fields?: FieldDefinition[];

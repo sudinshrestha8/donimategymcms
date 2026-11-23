@@ -69,6 +69,7 @@ const { formatDate } = useDateFormat();
             <RichText
                 v-if="t(post.body)"
                 :text="t(post.body)"
+                formatted
                 class="mt-12 text-lg text-site-ink/85"
             />
         </div>

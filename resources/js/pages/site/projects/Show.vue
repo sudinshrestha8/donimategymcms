@@ -80,6 +80,7 @@ const { t } = useTranslate();
                     <RichText
                         v-if="t(project.body)"
                         :text="t(project.body)"
+                        formatted
                         class="mt-10 text-lg text-site-muted"
                     />
                 </div>
