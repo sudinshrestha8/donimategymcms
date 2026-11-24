@@ -4,6 +4,7 @@ namespace App\Cms\Blocks;
 
 use App\Cms\Fields\Field;
 use App\Models\Post;
+use App\Models\PostCategory;
 
 class NewsFeedBlock extends Block
 {
@@ -31,7 +32,7 @@ class NewsFeedBlock extends Block
     {
         return [
             ...$this->headingFields(),
-            Field::select('category', ['all' => 'All categories', ...Post::CATEGORIES])
+            Field::select('category', fn (): array => ['all' => 'All categories'] + PostCategory::options())
                 ->default('all')
                 ->required()
                 ->half(),
@@ -47,6 +48,7 @@ class NewsFeedBlock extends Block
         $category = $data['category'] ?? 'all';
 
         $posts = Post::query()
+            ->with('postCategory')
             ->live()
             ->when($category !== 'all', fn ($query) => $query->where('category', $category))
             ->limit($limit)

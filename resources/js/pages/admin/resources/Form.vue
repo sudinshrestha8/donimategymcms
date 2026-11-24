@@ -1,15 +1,29 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { ExternalLink, Trash2 } from '@lucide/vue';
+import { Head, Link, router, useForm, useHttp, usePage } from '@inertiajs/vue3';
+import { ExternalLink, Plus, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FieldList from '@/components/cms/FieldList.vue';
 import Heading from '@/components/Heading.vue';
+import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { destroy, index, store, update } from '@/routes/admin/collections';
 import { cloneData } from '@/lib/clone';
+import { destroy, index, store, update } from '@/routes/admin/collections';
+import { store as storeCategory } from '@/routes/admin/post-categories';
 import type {
     FieldDefinition,
+    FieldOption,
     FieldValues,
     ResourceSummary,
 } from '@/types/cms';
@@ -32,6 +46,31 @@ defineOptions({
 const canEdit = computed(() => usePage().props.auth.can.manageContent);
 const values = ref<FieldValues>(cloneData(props.values));
 const form = useForm({});
+const categoryDialogOpen = ref(false);
+const categoryForm = useHttp<{ name: string }, FieldOption>({ name: '' });
+const addedCategories = ref<FieldOption[]>([]);
+
+const fields = computed(() =>
+    props.fields.map((field) => {
+        if (props.resource.key !== 'posts' || field.name !== 'category') {
+            return field;
+        }
+
+        const options = field.options ?? [];
+        const existingValues = new Set(
+            options.map((option) => String(option.value)),
+        );
+        return {
+            ...field,
+            options: [
+                ...options,
+                ...addedCategories.value.filter(
+                    (added) => !existingValues.has(String(added.value)),
+                ),
+            ],
+        };
+    }),
+);
 
 const title = computed(() =>
     props.record
@@ -53,6 +92,30 @@ function submit(): void {
         );
     } else {
         submission.post(store.url(props.resource.key), options);
+    }
+}
+
+async function addCategory(): Promise<void> {
+    if (categoryForm.processing) {
+        return;
+    }
+
+    categoryForm.clearErrors();
+
+    try {
+        const category = await categoryForm.post(storeCategory.url());
+
+        if (category) {
+            addedCategories.value.push(category);
+            values.value = { ...values.value, category: category.value };
+            categoryForm.name = '';
+            categoryDialogOpen.value = false;
+        }
+    } catch {
+        categoryForm.setError(
+            'name',
+            'Could not add the category. Please try again.',
+        );
     }
 }
 
@@ -116,7 +179,77 @@ function remove(): void {
                 :fields="fields"
                 :errors="form.errors as Record<string, string>"
                 :disabled="!canEdit"
-            />
+            >
+                <template #after-field="{ field }">
+                    <Dialog
+                        v-if="
+                            canEdit &&
+                            resource.key === 'posts' &&
+                            field.name === 'category'
+                        "
+                        v-model:open="categoryDialogOpen"
+                    >
+                        <DialogTrigger as-child>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                class="mt-2"
+                                :disabled="form.processing"
+                            >
+                                <Plus />
+                                Add category
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Add category</DialogTitle>
+                                <DialogDescription>
+                                    The new category will be selected for this
+                                    post and available for future posts.
+                                </DialogDescription>
+                            </DialogHeader>
+
+                            <form
+                                class="grid gap-4"
+                                @submit.stop.prevent="addCategory"
+                            >
+                                <div class="grid gap-2">
+                                    <Label for="category-name"
+                                        >Category name</Label
+                                    >
+                                    <Input
+                                        id="category-name"
+                                        v-model="categoryForm.name"
+                                        required
+                                        maxlength="80"
+                                        :disabled="categoryForm.processing"
+                                        :aria-invalid="
+                                            !!categoryForm.errors.name
+                                        "
+                                        aria-describedby="category-name-error"
+                                    />
+                                    <InputError
+                                        id="category-name-error"
+                                        :message="categoryForm.errors.name"
+                                    />
+                                </div>
+                                <DialogFooter>
+                                    <Button
+                                        type="submit"
+                                        :disabled="categoryForm.processing"
+                                    >
+                                        <Spinner
+                                            v-if="categoryForm.processing"
+                                        />
+                                        Add category
+                                    </Button>
+                                </DialogFooter>
+                            </form>
+                        </DialogContent>
+                    </Dialog>
+                </template>
+            </FieldList>
         </div>
 
         <Link

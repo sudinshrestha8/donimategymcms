@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -31,16 +32,6 @@ class Post extends Model
 {
     /** @use HasFactory<PostFactory> */
     use HasFactory, HasTranslations;
-
-    /**
-     * @var array<string, string>
-     */
-    public const array CATEGORIES = [
-        'announcement' => 'Announcement',
-        'training' => 'Training',
-        'project' => 'Project',
-        'admission' => 'Admission',
-    ];
 
     /**
      * Get the attributes that should be cast.
@@ -72,8 +63,16 @@ class Post extends Model
             ->latest('published_at');
     }
 
+    /**
+     * @return BelongsTo<PostCategory, $this>
+     */
+    public function postCategory(): BelongsTo
+    {
+        return $this->belongsTo(PostCategory::class, 'category', 'slug');
+    }
+
     public function categoryLabel(): string
     {
-        return self::CATEGORIES[$this->category] ?? $this->category;
+        return $this->postCategory->name ?? $this->category;
     }
 }

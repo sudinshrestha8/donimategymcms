@@ -24,7 +24,7 @@ class PostFactory extends Factory
         return [
             'title' => ['en' => $title, 'np' => null],
             'slug' => Str::slug($title),
-            'category' => fake()->randomElement(array_keys(Post::CATEGORIES)),
+            'category' => 'announcement',
             'excerpt' => ['en' => fake()->sentence(18), 'np' => null],
             'body' => ['en' => fake()->paragraphs(3, true), 'np' => null],
             'cover_image' => null,

@@ -5,11 +5,12 @@ namespace App\Cms\Resources;
 use App\Cms\Fields\Field;
 use App\Enums\PublishStatus;
 use App\Models\Post;
+use App\Models\PostCategory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @extends resource<Post>
+ * @extends \App\Cms\Resources\Resource<Post>
  */
 class PostResource extends Resource
 {
@@ -43,7 +44,8 @@ class PostResource extends Resource
         return [
             Field::text('title')->translatable()->required(),
             Field::slug(),
-            Field::select('category', Post::CATEGORIES)->required()->half(),
+            Field::select('category', PostCategory::options(...))
+                ->placeholder('Select a category')->required()->half(),
             Field::datetime('published_at')->label('Publish date')->help('Posts appear on the site from this date.')->half(),
             Field::textarea('excerpt', 3)->translatable(),
             Field::richText('body')->translatable(),
@@ -69,7 +71,12 @@ class PostResource extends Resource
 
     public function query(): Builder
     {
-        return Post::query()->latest('published_at');
+        return Post::query()->with('postCategory')->latest('published_at');
+    }
+
+    public function row(Model $record): array
+    {
+        return [...parent::row($record), 'category' => $record->categoryLabel()];
     }
 
     public function publicUrl(Model $record): ?string

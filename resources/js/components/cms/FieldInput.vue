@@ -72,6 +72,11 @@ const textValue = computed<string>({
     },
 });
 
+const selectValue = computed<string>({
+    get: () => String(props.modelValue ?? ''),
+    set: (value) => emit('update:modelValue', value || null),
+});
+
 const inheritedAlignment = computed<TextAlignment>(() => {
     const value = props.field.alignmentSource
         ? props.values[props.field.alignmentSource]
@@ -211,18 +216,18 @@ function generateSlug(): void {
         <select
             v-else-if="field.type === 'select'"
             :id="inputId"
-            :value="modelValue ?? ''"
+            v-model="selectValue"
             :disabled="disabled"
             :aria-invalid="!!error"
             :class="cn(inputClass, 'h-9 py-1')"
-            @change="
-                emit(
-                    'update:modelValue',
-                    ($event.target as HTMLSelectElement).value || null,
-                )
-            "
         >
-            <option v-if="!field.required" value="">—</option>
+            <option
+                v-if="!field.required || field.placeholder"
+                value=""
+                :disabled="field.required"
+            >
+                {{ field.placeholder ?? '—' }}
+            </option>
             <option
                 v-for="option in field.options"
                 :key="option.value"
