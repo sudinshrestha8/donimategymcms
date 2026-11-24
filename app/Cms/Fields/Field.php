@@ -72,10 +72,10 @@ final class Field
         return $field;
     }
 
-    public static function richText(string $name): self
+    public static function richText(string $name, int $rows = 10): self
     {
         $field = new self($name, FieldType::RichText);
-        $field->rows = 10;
+        $field->rows = $rows;
         $field->maxLength = 50000;
 
         return $field;

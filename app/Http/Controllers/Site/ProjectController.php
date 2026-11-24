@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Site;
 
+use App\Cms\RichTextHtml;
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
@@ -28,7 +29,7 @@ class ProjectController extends Controller
             'project' => [
                 'title' => $project->title,
                 'summary' => $project->summary,
-                'body' => $project->body,
+                'body' => RichTextHtml::forDisplay($project->body),
                 'category' => $project->categoryLabel(),
                 'year' => $project->year,
                 'period' => $project->period,

@@ -5,6 +5,7 @@ namespace App\Cms\Blocks;
 use App\Cms\Fields\Field;
 use App\Models\Post;
 use App\Models\PostCategory;
+use App\Rules\RichTextContent;
 
 class NewsFeedBlock extends Block
 {
@@ -58,7 +59,7 @@ class NewsFeedBlock extends Block
             'posts' => $posts->map(fn (Post $post): array => [
                 'id' => $post->id,
                 'title' => $post->title,
-                'excerpt' => $post->excerpt,
+                'excerpt' => RichTextContent::summaries($post->excerpt),
                 'category' => $post->categoryLabel(),
                 'cover_image' => $post->cover_image,
                 'published_at' => $post->published_at?->toIso8601String(),

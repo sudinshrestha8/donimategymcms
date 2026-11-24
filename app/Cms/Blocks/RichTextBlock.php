@@ -3,6 +3,7 @@
 namespace App\Cms\Blocks;
 
 use App\Cms\Fields\Field;
+use App\Cms\RichTextHtml;
 
 class RichTextBlock extends Block
 {
@@ -35,5 +36,10 @@ class RichTextBlock extends Block
             Field::select('width', ['narrow' => 'Narrow', 'wide' => 'Wide'])->default('narrow')->required(),
             Field::select('align', ['left' => 'Left', 'center' => 'Center'])->default('left')->required(),
         ];
+    }
+
+    public function resolve(array $data): array
+    {
+        return ['body' => RichTextHtml::forDisplay($data['body'] ?? null)];
     }
 }

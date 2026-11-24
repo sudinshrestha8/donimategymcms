@@ -138,3 +138,75 @@ test('rich text bodies reject unsafe links and unsupported formatting in either 
     'news' => ['posts', Post::class, 'body'],
     'projects' => ['projects', Project::class, 'case study'],
 ]);
+
+test('HTML and CSS source survive saving and reopening a Page Text block', function () {
+    $editor = User::factory()->editor()->create();
+    $page = Page::factory()->create(['slug' => 'about']);
+    $source = richTextHtmlDocument('<style>.intro { padding: 1rem; }</style><section class="intro"><h2>About the team</h2></section>');
+
+    $this->actingAs($editor)
+        ->put(route('admin.pages.update', $page), textBlockPagePayload(['en' => $source, 'np' => 'हाम्रो बारेमा']))
+        ->assertSessionHasNoErrors();
+
+    expect($page->refresh()->blocks[0]['data']['body']['en'])->toBe($source);
+
+    $this->get(route('pages.show', 'about'))->assertInertia(fn (Assert $inertia) => $inertia
+        ->where('blocks.0.resolved.body.en.html', fn (string $html): bool => str_contains($html, '[data-cms-class~="intro"] {padding: 1rem;}')
+            && str_contains($html, '<section data-cms-class="intro"><h2>About the team</h2></section>'))
+        ->where('blocks.0.resolved.body.np', 'हाम्रो बारेमा'));
+});
+
+test('HTML and CSS source are rendered in post bodies and case studies', function (string $collection, string $factory) {
+    $editor = User::factory()->editor()->create();
+    $record = $factory::factory()->create();
+    $html = '<style>.details { display: flex; gap: 1rem; }</style><div class="details"><strong>Details</strong></div>';
+    $source = richTextHtmlDocument($html);
+
+    $this->actingAs($editor)
+        ->put(route('admin.collections.update', [$collection, $record->id]), collectionPayload($collection, $record, ['en' => $source]))
+        ->assertSessionHasNoErrors();
+
+    $this->get(route('admin.collections.edit', [$collection, $record->id]))
+        ->assertInertia(fn (Assert $inertia) => $inertia->where('values.body.en', $source));
+    $this->get(route("{$collection}.show", $record->slug))
+        ->assertInertia(fn (Assert $inertia) => $inertia
+            ->where(Str::singular($collection).'.body.en.html', fn (string $html): bool => str_contains($html, '[data-cms-class~="details"] {display: flex; gap: 1rem;}')
+                && str_contains($html, '<div data-cms-class="details"><strong>Details</strong></div>')));
+})->with([
+    'news' => ['posts', Post::class],
+    'projects' => ['projects', Project::class],
+]);
+
+test('post excerpts render HTML on the post and stay plain in feeds and metadata', function () {
+    $editor = User::factory()->editor()->create();
+    $post = Post::factory()->create();
+    $page = Page::factory()->withBlocks([['type' => 'news_feed']])->create();
+    $html = '<style>p { color: teal; }</style><p><strong>Open day</strong> on Saturday</p><p>Bring a friend.</p>';
+    $source = richTextHtmlDocument($html);
+
+    $this->actingAs($editor)->put(route('admin.collections.update', ['posts', $post->id]), [
+        ...collectionPayload('posts', $post, $post->body),
+        'excerpt' => ['en' => $source],
+    ])->assertSessionHasNoErrors();
+
+    expect($post->refresh()->excerpt['en'])->toBe($source);
+    $this->get(route('posts.show', $post->slug))->assertInertia(fn (Assert $inertia) => $inertia
+        ->where('post.excerpt.en.html', fn (string $html): bool => str_contains($html, ' p {color: teal;}')
+            && str_contains($html, '<p><strong>Open day</strong> on Saturday</p>'))
+        ->where('post.excerpt_summary.en', 'Open day on Saturday Bring a friend.'));
+    $this->get(route('pages.show', $page->slug))->assertInertia(fn (Assert $inertia) => $inertia
+        ->where('blocks.0.resolved.posts.0.excerpt.en', 'Open day on Saturday Bring a friend.'));
+});
+
+test('post excerpt validation rejects unsafe HTML without replacing its previous value', function () {
+    $editor = User::factory()->editor()->create();
+    $post = Post::factory()->create(['excerpt' => ['en' => 'Original summary']]);
+    $source = richTextHtmlDocument('<p onclick="alert(1)">Unsafe</p>');
+
+    $this->actingAs($editor)->put(route('admin.collections.update', ['posts', $post->id]), [
+        ...collectionPayload('posts', $post, $post->body),
+        'excerpt' => ['en' => $source],
+    ])->assertSessionHasErrors(['excerpt.en' => 'The excerpt contains an unsupported HTML attribute, link or inline style.']);
+
+    expect($post->refresh()->excerpt['en'])->toBe('Original summary');
+});

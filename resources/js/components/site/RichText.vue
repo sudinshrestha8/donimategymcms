@@ -3,11 +3,11 @@ import { CircleCheck } from '@lucide/vue';
 import { computed } from 'vue';
 import RichTextNodes from '@/components/site/RichTextNodes.vue';
 import { legacyChunks, parseRichText, plainText } from '@/lib/richText';
-import type { RichTextNode } from '@/lib/richText';
+import type { HtmlRichText, RichTextNode } from '@/lib/richText';
 import { cn } from '@/lib/utils';
 
 const props = defineProps<{
-    text: string;
+    text: string | HtmlRichText;
     inverted?: boolean;
     /**
      * Render formatted rich text documents saved by the CMS editor.
@@ -16,8 +16,14 @@ const props = defineProps<{
     formatted?: boolean;
 }>();
 
+const plain = computed(() =>
+    typeof props.text === 'string' ? props.text : '',
+);
 const document = computed(() =>
-    props.formatted ? parseRichText(props.text) : null,
+    props.formatted ? parseRichText(plain.value) : null,
+);
+const html = computed(() =>
+    props.formatted && typeof props.text === 'object' ? props.text.html : '',
 );
 
 /**
@@ -44,13 +50,17 @@ const nodes = computed(() => {
  * Plain-text content from the CMS: blank lines separate paragraphs and
  * lines starting with "- " become bullet points. Rendered as text, never HTML.
  */
-const chunks = computed(() => (document.value ? [] : legacyChunks(props.text)));
+const chunks = computed(() =>
+    document.value ? [] : legacyChunks(plain.value),
+);
 </script>
 
 <template>
     <div class="space-y-4">
+        <!-- Only HTML rebuilt by the server-side allowlist is sent as a markup object. -->
+        <div v-if="html" class="cms-html" v-html="html" />
         <RichTextNodes
-            v-if="document"
+            v-else-if="document"
             :nodes="nodes"
             :inverted="inverted"
         />

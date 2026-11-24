@@ -1,5 +1,6 @@
 <?php
 
+use App\Cms\RichTextHtml;
 use App\Rules\RichTextContent;
 
 /**
@@ -134,3 +135,74 @@ test('visually empty documents are rejected', function (bool $required, string $
     'required field' => [true, 'The :attribute field is required.'],
     'optional field' => [false, 'The :attribute must contain text or be left empty.'],
 ]);
+
+test('HTML section layouts, images and links are accepted and rebuilt for public display', function () {
+    $html = '<section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem"><h2>नेपाली &amp; English</h2>'
+        .'<img src="/storage/media/banner.png" alt="Banner"><a href="/contact" target="_blank">Contact</a></section>';
+    $document = richTextHtmlDocument($html);
+
+    expect(richTextErrors($document, required: true))->toBe([])
+        ->and(RichTextHtml::forDisplay(['en' => $document, 'np' => 'साधारण पाठ']))->toBe([
+            'en' => ['html' => str_replace('target="_blank"', 'target="_blank" rel="noopener noreferrer"', $html)],
+            'np' => 'साधारण पाठ',
+        ])
+        ->and(RichTextContent::summaries(['en' => $document]))->toBe(['en' => 'नेपाली & English Banner Contact']);
+});
+
+test('section CSS scopes grouped selectors, local classes and IDs, and responsive rules', function () {
+    $document = richTextHtmlDocument(<<<'HTML'
+        <style>
+            /* The root applies to the section wrapper. */
+            html body { --card-gap: 1rem; background: #e0f2fe; }
+            .card, #summary > p:first-child { display: grid; gap: var(--card-gap); }
+            .card::before { content: "Featured"; }
+            @media screen and (max-width: 640px) {
+                .card:nth-child(2n + 1) { display: block; }
+            }
+        </style>
+        <article id="summary" class="card featured"><p>Section story</p></article>
+        HTML);
+
+    $display = RichTextHtml::forDisplay(['en' => $document]);
+
+    expect(richTextErrors($document, required: true))->toBe([])
+        ->and($display['en']['html'])->toMatch(
+            '/\[data-cms-style="([0-9a-f]{24})"\] \{--card-gap: 1rem; background: #e0f2fe;\}.*<div data-cms-style="\1">/s',
+        )
+        ->toContain(
+            '[data-cms-class~="card"]',
+            ':is(#summary, [data-cms-id="summary"]) > p:first-child',
+            '@media screen and (max-width: 640px)',
+            '::before {content: "Featured";}',
+            '<article data-cms-id="summary" data-cms-class="card featured">',
+        )
+        ->and(RichTextContent::summaries(['en' => $document]))->toBe(['en' => 'Section story']);
+});
+
+test('HTML source failures block saving and public rendering', function (string $html, string $message) {
+    $document = richTextHtmlDocument($html);
+
+    expect(richTextErrors($document))->toBe([$message])
+        ->and(RichTextHtml::forDisplay($document))->toBeNull();
+})->with([
+    'active tag' => ['<script>alert(1)</script><p>Content</p>', 'The :attribute contains an unsupported HTML element.'],
+    'foreign namespace' => ['<svg><a>Content</a></svg>', 'The :attribute contains an unsupported HTML element.'],
+    'CSS imports' => ['<style>@import url(/theme.css); .card { color: red; }</style><p>Content</p>', 'The :attribute CSS supports @media rules for this section.'],
+    'CSS external resource' => ['<style>.card { background: url(/asset); }</style><p>Content</p>', 'The :attribute CSS contains an unsupported property, value or resource.'],
+    'CSS scope escape' => ['<style>body + .header { color: red; }</style><p>Content</p>', 'The :attribute CSS contains an unsupported selector.'],
+    'CSS viewport overlay' => ['<style>.card { position: fixed; }</style><p>Content</p>', 'The :attribute CSS contains an unsupported property, value or resource.'],
+    'CSS incomplete media rule' => ['<style>@media (max-width: 640px) { .card { color: red; }</style><p>Content</p>', 'The :attribute CSS has an incomplete rule.'],
+    'style tag event handler' => ['<style onload="alert(1)">p { color: red; }</style><p>Content</p>', 'The :attribute contains an unsupported style element.'],
+    'forged CSS scope wrapper' => ['<div data-cms-style="other-section">Content</div>', 'The :attribute contains an unsupported HTML attribute, link or inline style.'],
+    'event handler' => ['<img src="/photo.png" onerror="alert(1)">', 'The :attribute contains an unsupported HTML attribute, link or inline style.'],
+    'unsafe link' => ['<a href="java&#x09;script:alert(1)">Content</a>', 'The :attribute contains an unsupported HTML attribute, link or inline style.'],
+    'external CSS resource' => ['<p style="background: url(/asset)">Content</p>', 'The :attribute contains an unsupported HTML attribute, link or inline style.'],
+    'viewport overlay' => ['<div style="position: fixed">Content</div>', 'The :attribute contains an unsupported HTML attribute, link or inline style.'],
+    'document wrapper attributes' => ['<body onload="alert(1)"><p>Content</p>', 'The :attribute must contain HTML for this section only.'],
+]);
+
+test('HTML body fields distinguish empty markup from image content', function () {
+    expect(richTextErrors(richTextHtmlDocument('<p>&nbsp;<br></p>'), required: true))
+        ->toBe(['The :attribute field is required.'])
+        ->and(richTextErrors(richTextHtmlDocument('<img src="/photo.png" alt="">'), required: true))->toBe([]);
+});

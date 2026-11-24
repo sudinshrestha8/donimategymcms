@@ -62,3 +62,8 @@ function richTextDocument(array $content): string
         'doc' => ['type' => 'doc', 'content' => $content],
     ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 }
+
+function richTextHtmlDocument(string $html): string
+{
+    return json_encode(['format' => 'html', 'version' => 1, 'html' => $html], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+}

@@ -5,6 +5,7 @@ import {
     AlignLeft,
     AlignRight,
     Bold,
+    Code,
     Italic,
     Link as LinkIcon,
     List,
@@ -14,6 +15,7 @@ import {
     Unlink,
 } from '@lucide/vue';
 import TextAlign from '@tiptap/extension-text-align';
+import { DOMParser as ProseMirrorParser } from '@tiptap/pm/model';
 import StarterKit from '@tiptap/starter-kit';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 import type { Component } from 'vue';
@@ -23,7 +25,9 @@ import { cn } from '@/lib/utils';
 import {
     isSafeHref,
     legacyToDocument,
+    parseHtmlSource,
     parseRichText,
+    serializeHtmlSource,
     serializeRichText,
     TEXT_ALIGNMENTS,
 } from '@/lib/richText';
@@ -43,10 +47,23 @@ const props = withDefaults(
 
 const model = defineModel<string>({ required: true });
 
+const storedSource = parseHtmlSource(model.value);
+const htmlMode = ref(storedSource !== null);
+const htmlSource = ref(storedSource ?? '');
+const htmlInput = useTemplateRef<HTMLTextAreaElement>('htmlInput');
+let sourceEdited = storedSource !== null;
 let emittedValue = model.value;
 
+function publish(value: string): void {
+    emittedValue = value;
+    model.value = value;
+}
+
 function toDocument(value: string): RichTextDocument {
-    return parseRichText(value) ?? legacyToDocument(value);
+    return (
+        parseRichText(value) ??
+        legacyToDocument(parseHtmlSource(value) === null ? value : '')
+    );
 }
 
 const editor = useEditor({
@@ -85,14 +102,17 @@ const editor = useEditor({
         },
     },
     onUpdate: ({ editor }) => {
-        emittedValue = serializeRichText(editor.getJSON() as RichTextDocument);
-        model.value = emittedValue;
+        publish(serializeRichText(editor.getJSON() as RichTextDocument));
     },
 });
 
 watch(model, (value) => {
     if (editor.value && value !== emittedValue) {
         emittedValue = value;
+        const source = parseHtmlSource(value);
+        htmlMode.value = source !== null;
+        htmlSource.value = source ?? '';
+        sourceEdited = source !== null;
         editor.value.commands.setContent(toDocument(value), {
             emitUpdate: false,
         });
@@ -140,13 +160,12 @@ function align(alignment: TextAlignment): void {
     }
 }
 
-const alignments: { value: TextAlignment; label: string; icon: Component }[] =
-    [
-        { value: 'left', label: 'Align left', icon: AlignLeft },
-        { value: 'center', label: 'Align center', icon: AlignCenter },
-        { value: 'right', label: 'Align right', icon: AlignRight },
-        { value: 'justify', label: 'Justify', icon: AlignJustify },
-    ];
+const alignments: { value: TextAlignment; label: string; icon: Component }[] = [
+    { value: 'left', label: 'Align left', icon: AlignLeft },
+    { value: 'center', label: 'Align center', icon: AlignCenter },
+    { value: 'right', label: 'Align right', icon: AlignRight },
+    { value: 'justify', label: 'Justify', icon: AlignJustify },
+];
 
 const linkOpen = ref(false);
 const linkUrl = ref('');
@@ -203,6 +222,58 @@ function removeLink(): void {
     linkOpen.value = false;
 }
 
+function openHtml(): void {
+    const instance = editor.value;
+
+    if (!instance) {
+        return;
+    }
+
+    linkOpen.value = false;
+    htmlSource.value = instance.isEmpty ? '' : instance.getHTML();
+    sourceEdited = false;
+    htmlMode.value = true;
+    void nextTick(() => htmlInput.value?.focus());
+}
+
+function writeHtml(event: Event): void {
+    htmlSource.value = (event.target as HTMLTextAreaElement).value;
+    sourceEdited = true;
+    publish(serializeHtmlSource(htmlSource.value));
+}
+
+function openVisual(): void {
+    const instance = editor.value;
+
+    if (!instance) {
+        return;
+    }
+
+    if (sourceEdited) {
+        if (
+            htmlSource.value.trim() &&
+            !window.confirm(
+                'Convert to visual text? This keeps supported text formatting and removes custom layouts and styles.',
+            )
+        ) {
+            return;
+        }
+
+        // Parse the source in an inert template before passing supported nodes to Tiptap.
+        const template = document.createElement('template');
+        template.innerHTML = htmlSource.value;
+        const visualDocument = ProseMirrorParser.fromSchema(
+            instance.schema,
+        ).parse(template.content);
+        instance.commands.setContent(visualDocument, { emitUpdate: false });
+        publish(serializeRichText(instance.getJSON() as RichTextDocument));
+    }
+
+    htmlMode.value = false;
+    sourceEdited = false;
+    void nextTick(() => instance.commands.focus());
+}
+
 const toolbarButton =
     'aria-pressed:bg-primary/10 aria-pressed:text-primary aria-pressed:ring-1 aria-pressed:ring-primary/30';
 </script>
@@ -217,8 +288,45 @@ const toolbarButton =
             )
         "
     >
+        <div v-if="htmlMode">
+            <div
+                class="flex flex-wrap items-center justify-between gap-2 border-b border-input bg-muted/40 px-2 py-1"
+            >
+                <span class="px-1 text-xs font-medium">HTML source</span>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    :disabled="disabled || !editor"
+                    @click="openVisual"
+                >
+                    Visual editor
+                </Button>
+            </div>
+            <textarea
+                :id="id"
+                ref="htmlInput"
+                :value="htmlSource"
+                :rows="rows"
+                :disabled="disabled"
+                :aria-labelledby="labelledBy"
+                :aria-describedby="`${id}-html-help`"
+                :aria-invalid="invalid"
+                spellcheck="false"
+                class="block w-full resize-y bg-transparent px-3 py-2 font-mono text-sm outline-none"
+                @input="writeHtml"
+            />
+            <p
+                :id="`${id}-html-help`"
+                class="border-t border-input px-3 py-2 text-xs text-muted-foreground"
+            >
+                Type or paste HTML with inline CSS or a &lt;style&gt; block. Use
+                classes to style elements in this section, and @media rules for
+                responsive layouts.
+            </p>
+        </div>
         <div
-            v-if="editor"
+            v-if="editor && !htmlMode"
             role="toolbar"
             aria-label="Formatting"
             :aria-controls="id"
@@ -359,6 +467,17 @@ const toolbarButton =
             >
                 <Redo2 />
             </Button>
+            <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                class="ml-auto"
+                :disabled="disabled"
+                @click="openHtml"
+            >
+                <Code />
+                HTML
+            </Button>
         </div>
 
         <div
@@ -398,6 +517,7 @@ const toolbarButton =
         </div>
 
         <EditorContent
+            v-if="!htmlMode"
             :editor="editor"
             :style="{
                 minHeight: `${rows * 1.5 + 1}rem`,

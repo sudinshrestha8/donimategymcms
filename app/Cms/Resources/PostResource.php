@@ -47,7 +47,7 @@ class PostResource extends Resource
             Field::select('category', PostCategory::options(...))
                 ->placeholder('Select a category')->required()->half(),
             Field::datetime('published_at')->label('Publish date')->help('Posts appear on the site from this date.')->half(),
-            Field::textarea('excerpt', 3)->translatable(),
+            Field::richText('excerpt', 3)->max(5000)->translatable(),
             Field::richText('body')->translatable(),
             Field::image('cover_image'),
             Field::toggle('is_featured')->half(),

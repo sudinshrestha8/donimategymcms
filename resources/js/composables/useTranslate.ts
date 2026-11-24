@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import type { HtmlRichText, TranslatableRichText } from '@/lib/richText';
 import type { TranslatableValue } from '@/types/cms';
 
 /**
@@ -26,6 +27,18 @@ export function useTranslate() {
         return value[locale.value] || value[fallbackLocale.value] || '';
     }
 
+    function richText(value: TranslatableRichText): string | HtmlRichText {
+        if (typeof value === 'string' || !value) {
+            return value ?? '';
+        }
+
+        if (typeof value.html === 'string') {
+            return { html: value.html };
+        }
+
+        return value[locale.value] || value[fallbackLocale.value] || '';
+    }
+
     function mediaUrl(path: string | null | undefined): string | null {
         if (!path) {
             return null;
@@ -38,5 +51,5 @@ export function useTranslate() {
         return `${page.props.mediaBaseUrl as string}/${path.replace(/^\/+/, '')}`;
     }
 
-    return { t, mediaUrl, locale };
+    return { t, richText, mediaUrl, locale };
 }

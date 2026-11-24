@@ -1,10 +1,16 @@
 /**
- * Rich text values are stored as strings. Formatted content is a versioned Tiptap JSON
- * envelope; anything else is legacy plain text (blank lines separate paragraphs and
- * lines starting with "- " are bullet points). Mirrors App\Rules\RichTextContent.
+ * CMS fields store Tiptap documents and HTML source as versioned JSON strings.
+ * Unwrapped strings are legacy plain text.
  */
 export const RICH_TEXT_FORMAT = 'tiptap';
 export const RICH_TEXT_VERSION = 1;
+const HTML_FORMAT = 'html';
+
+export type HtmlRichText = { html: string };
+export type TranslatableRichText =
+    | string
+    | null
+    | Record<string, string | HtmlRichText | null | undefined>;
 
 export const TEXT_ALIGNMENTS = ['left', 'center', 'right', 'justify'] as const;
 
@@ -33,6 +39,33 @@ export type LegacyChunk =
     | { kind: 'list'; items: string[] };
 
 const LEGACY_BULLET = /^\s*[-•]\s+/;
+
+export function parseHtmlSource(value: string): string | null {
+    if (!value.trimStart().startsWith('{')) {
+        return null;
+    }
+
+    try {
+        const envelope = JSON.parse(value);
+        return envelope?.format === HTML_FORMAT &&
+            envelope.version === RICH_TEXT_VERSION &&
+            typeof envelope.html === 'string'
+            ? envelope.html
+            : null;
+    } catch {
+        return null;
+    }
+}
+
+export function serializeHtmlSource(html: string): string {
+    return html.trim() === ''
+        ? ''
+        : JSON.stringify({
+              format: HTML_FORMAT,
+              version: RICH_TEXT_VERSION,
+              html,
+          });
+}
 
 export function parseRichText(value: string): RichTextDocument | null {
     if (!value.trimStart().startsWith('{')) {

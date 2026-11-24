@@ -2,14 +2,13 @@
 
 namespace App\Rules;
 
+use App\Cms\RichTextHtml;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use UnexpectedValueException;
 
 /**
- * Validates a rich text value. Formatted content is stored as a versioned Tiptap JSON envelope
- * ({"format":"tiptap","version":1,"doc":{...}}); any other string is legacy plain text.
- * Only the nodes, marks and attributes the CMS editor produces are accepted.
+ * Validates versioned Tiptap documents, HTML fragments and legacy plain text.
  */
 class RichTextContent implements ValidationRule
 {
@@ -82,8 +81,19 @@ class RichTextContent implements ValidationRule
         $this->text = '';
         $this->textLength = 0;
 
+        $envelope = json_decode($value, true, self::MAX_JSON_DEPTH);
+        $source = RichTextHtml::source($envelope);
+        $hasImage = false;
+
         try {
-            $this->validateEnvelope(json_decode($value, true, self::MAX_JSON_DEPTH));
+            if ($source === null) {
+                $this->validateEnvelope($envelope);
+            } else {
+                $fragment = RichTextHtml::parse($source);
+                $this->text = $fragment['text'];
+                $this->textLength = mb_strlen($this->text);
+                $hasImage = $fragment['hasImage'];
+            }
         } catch (UnexpectedValueException $exception) {
             $fail($exception->getMessage());
 
@@ -92,8 +102,40 @@ class RichTextContent implements ValidationRule
 
         if ($this->textLength > $this->maxLength) {
             $fail("The :attribute may not be greater than {$this->maxLength} characters.");
-        } elseif (trim($this->text) === '') {
+        } elseif (trim($this->text) === '' && ! $hasImage) {
             $fail($this->required ? 'The :attribute field is required.' : 'The :attribute must contain text or be left empty.');
+        }
+    }
+
+    /**
+     * @param  array<string, string|null>|null  $values
+     * @return array<string, string|null>|null
+     */
+    public static function summaries(?array $values): ?array
+    {
+        return $values === null ? null : array_map(self::summary(...), $values);
+    }
+
+    private static function summary(?string $value): ?string
+    {
+        if ($value === null || ! self::isDocument($value)) {
+            return $value;
+        }
+
+        $envelope = json_decode($value, true, self::MAX_JSON_DEPTH);
+        $source = RichTextHtml::source($envelope);
+
+        try {
+            if ($source !== null) {
+                return RichTextHtml::parse($source)['text'];
+            }
+
+            $content = new self(0);
+            $content->validateEnvelope($envelope);
+
+            return trim(preg_replace('/\s+/u', ' ', $content->text) ?? '');
+        } catch (UnexpectedValueException) {
+            return null;
         }
     }
 
