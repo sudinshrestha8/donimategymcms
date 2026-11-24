@@ -3,20 +3,22 @@ import RichText from '@/components/site/RichText.vue';
 import SectionHeading from '@/components/site/SectionHeading.vue';
 import SiteSection from '@/components/site/SiteSection.vue';
 import { useTranslate } from '@/composables/useTranslate';
+import type { TranslatableRichText } from '@/lib/richText';
 import { cn } from '@/lib/utils';
 import type { RenderedBlock, TranslatableValue } from '@/types/cms';
 
 type RichTextData = {
     eyebrow: TranslatableValue;
     title: TranslatableValue;
-    body: TranslatableValue;
     width: 'narrow' | 'wide';
     align: 'left' | 'center';
 };
 
-defineProps<{ block: RenderedBlock<RichTextData> }>();
+defineProps<{
+    block: RenderedBlock<RichTextData, { body: TranslatableRichText }>;
+}>();
 
-const { t } = useTranslate();
+const { t, richText } = useTranslate();
 </script>
 
 <template>
@@ -37,8 +39,9 @@ const { t } = useTranslate();
             />
             <RichText
                 v-reveal="100"
-                :text="t(block.data.body)"
+                :text="richText(block.resolved.body)"
                 :inverted="inverted"
+                formatted
                 :class="
                     cn(
                         'text-base md:text-lg',

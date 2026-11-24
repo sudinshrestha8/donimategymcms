@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
+use App\Http\Controllers\Admin\PostCategoryController;
 use App\Http\Controllers\Admin\ResourceController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Site\PageController;
@@ -42,6 +43,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('collections/{collection}/{record}', [ResourceController::class, 'destroy'])
                 ->whereNumber('record')
                 ->name('collections.destroy');
+            Route::post('post-categories', [PostCategoryController::class, 'store'])->name('post-categories.store');
 
             Route::post('media', [MediaController::class, 'store'])->name('media.store');
             Route::patch('media/{media}', [MediaController::class, 'update'])->name('media.update');

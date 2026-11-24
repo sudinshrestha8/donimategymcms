@@ -8,13 +8,16 @@ use App\Cms\Blocks\ClientLogosBlock;
 use App\Cms\Blocks\CtaBannerBlock;
 use App\Cms\Blocks\FeatureCardsBlock;
 use App\Cms\Blocks\FeatureGridBlock;
+use App\Cms\Blocks\GalleryBlock;
 use App\Cms\Blocks\HeroBlock;
 use App\Cms\Blocks\ImageTextBlock;
 use App\Cms\Blocks\NewsFeedBlock;
 use App\Cms\Blocks\PageHeaderBlock;
 use App\Cms\Blocks\ProjectShowcaseBlock;
 use App\Cms\Blocks\RichTextBlock;
+use App\Cms\Blocks\StaffBlock;
 use App\Cms\Blocks\StatsBlock;
+use App\Cms\Blocks\VideoBlock;
 use App\Cms\Fields\Schema;
 
 final class BlockRegistry
@@ -33,6 +36,9 @@ final class BlockRegistry
         FeatureGridBlock::class,
         ClientLogosBlock::class,
         NewsFeedBlock::class,
+        GalleryBlock::class,
+        StaffBlock::class,
+        VideoBlock::class,
         CtaBannerBlock::class,
         RichTextBlock::class,
     ];

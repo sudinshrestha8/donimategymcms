@@ -2,8 +2,10 @@
 
 namespace App\Cms\Fields;
 
+use App\Rules\RichTextContent;
 use App\Rules\SafeUrl;
 use Closure;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -35,6 +37,8 @@ final class Field
 
     private ?int $maxItems = null;
 
+    private bool $reorderable = false;
+
     private int $rows = 3;
 
     private mixed $default = null;
@@ -42,6 +46,10 @@ final class Field
     private string $width = 'full';
 
     private ?string $source = null;
+
+    private ?string $alignmentSource = null;
+
+    private ?ValidationRule $urlRule = null;
 
     private function __construct(
         public readonly string $name,
@@ -64,10 +72,10 @@ final class Field
         return $field;
     }
 
-    public static function richText(string $name): self
+    public static function richText(string $name, int $rows = 10): self
     {
-        $field = new self($name, FieldType::Textarea);
-        $field->rows = 10;
+        $field = new self($name, FieldType::RichText);
+        $field->rows = $rows;
         $field->maxLength = 50000;
 
         return $field;
@@ -120,9 +128,12 @@ final class Field
         return new self($name, FieldType::Image);
     }
 
-    public static function url(string $name): self
+    public static function url(string $name, ?ValidationRule $rule = null): self
     {
-        return new self($name, FieldType::Url);
+        $field = new self($name, FieldType::Url);
+        $field->urlRule = $rule;
+
+        return $field;
     }
 
     public static function icon(string $name = 'icon'): self
@@ -200,6 +211,23 @@ final class Field
         return $this;
     }
 
+    public function reorderable(): self
+    {
+        $this->reorderable = true;
+
+        return $this;
+    }
+
+    /**
+     * Rich text paragraphs without their own alignment follow the value of this sibling field.
+     */
+    public function inheritAlignmentFrom(string $field): self
+    {
+        $this->alignmentSource = $field;
+
+        return $this;
+    }
+
     public function half(): self
     {
         $this->width = 'half';
@@ -241,9 +269,11 @@ final class Field
             'help' => $this->help,
             'placeholder' => $this->placeholder,
             'width' => $this->width,
-            'rows' => $this->type === FieldType::Textarea ? $this->rows : null,
+            'rows' => in_array($this->type, [FieldType::Textarea, FieldType::RichText], true) ? $this->rows : null,
             'source' => $this->source,
+            'alignmentSource' => $this->alignmentSource,
             'maxItems' => $this->maxItems,
+            'reorderable' => $this->reorderable ? true : null,
             'options' => $this->type === FieldType::Select
                 ? collect($this->options())->map(fn (string $label, int|string $value): array => ['value' => $value, 'label' => $label])->values()->all()
                 : null,
@@ -281,15 +311,15 @@ final class Field
         if ($this->translatable) {
             return [
                 $path => [$presence, 'array'],
-                "{$path}.en" => [$presence, 'string', "max:{$this->maxLength}"],
-                "{$path}.np" => ['nullable', 'string', "max:{$this->maxLength}"],
+                "{$path}.en" => [$presence, ...$this->textRules($this->required)],
+                "{$path}.np" => ['nullable', ...$this->textRules(false)],
             ];
         }
 
         $rules = match ($this->type) {
-            FieldType::Text, FieldType::Textarea => [$presence, 'string', "max:{$this->maxLength}"],
+            FieldType::Text, FieldType::Textarea, FieldType::RichText => [$presence, ...$this->textRules($this->required)],
             FieldType::Slug => [$presence, 'string', 'max:255', 'alpha_dash:ascii'],
-            FieldType::Url, FieldType::Image => [$presence, 'string', 'max:2048', new SafeUrl],
+            FieldType::Url, FieldType::Image => [$presence, 'string', 'max:2048', new SafeUrl, ...($this->urlRule === null ? [] : [$this->urlRule])],
             FieldType::Number => [$presence, 'numeric'],
             FieldType::Toggle => ['boolean'],
             FieldType::Select => [$presence, Rule::in(array_map('strval', array_keys($this->options())))],
@@ -336,6 +366,18 @@ final class Field
         }
 
         return $attributes;
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    private function textRules(bool $required): array
+    {
+        if ($this->type === FieldType::RichText) {
+            return ['string', new RichTextContent($this->maxLength, $required)];
+        }
+
+        return ['string', "max:{$this->maxLength}"];
     }
 
     private function path(string $prefix): string

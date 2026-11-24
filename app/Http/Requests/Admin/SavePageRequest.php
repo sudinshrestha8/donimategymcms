@@ -57,7 +57,7 @@ class SavePageRequest extends FormRequest
             'seo.description' => ['nullable', 'array'],
             'seo.description.en' => ['nullable', 'string', 'max:300'],
             'seo.description.np' => ['nullable', 'string', 'max:300'],
-            'blocks' => ['present', 'array', 'max:40'],
+            'blocks' => ['present', 'array', 'max:'.Page::MAX_BLOCKS],
             'blocks.*' => ['array'],
             'blocks.*.id' => ['required', 'string', 'max:64'],
             'blocks.*.type' => ['required', 'string', Rule::in($registry->types())],

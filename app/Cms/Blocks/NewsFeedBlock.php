@@ -4,6 +4,8 @@ namespace App\Cms\Blocks;
 
 use App\Cms\Fields\Field;
 use App\Models\Post;
+use App\Models\PostCategory;
+use App\Rules\RichTextContent;
 
 class NewsFeedBlock extends Block
 {
@@ -31,7 +33,7 @@ class NewsFeedBlock extends Block
     {
         return [
             ...$this->headingFields(),
-            Field::select('category', ['all' => 'All categories', ...Post::CATEGORIES])
+            Field::select('category', fn (): array => ['all' => 'All categories'] + PostCategory::options())
                 ->default('all')
                 ->required()
                 ->half(),
@@ -47,6 +49,7 @@ class NewsFeedBlock extends Block
         $category = $data['category'] ?? 'all';
 
         $posts = Post::query()
+            ->with('postCategory')
             ->live()
             ->when($category !== 'all', fn ($query) => $query->where('category', $category))
             ->limit($limit)
@@ -56,7 +59,7 @@ class NewsFeedBlock extends Block
             'posts' => $posts->map(fn (Post $post): array => [
                 'id' => $post->id,
                 'title' => $post->title,
-                'excerpt' => $post->excerpt,
+                'excerpt' => RichTextContent::summaries($post->excerpt),
                 'category' => $post->categoryLabel(),
                 'cover_image' => $post->cover_image,
                 'published_at' => $post->published_at?->toIso8601String(),

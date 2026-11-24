@@ -24,11 +24,16 @@ class SafeUrl implements ValidationRule
             return;
         }
 
-        $normalized = preg_replace('/[\x00-\x20]+/', '', $value) ?? '';
-
-        if (preg_match('/^([a-z][a-z0-9+.\-]*):/i', $normalized, $matches) === 1
-            && ! in_array(strtolower($matches[1]), self::ALLOWED_SCHEMES, true)) {
+        if (! self::isSafe($value)) {
             $fail('The :attribute must be a relative path or an http, https, mailto or tel link.');
         }
+    }
+
+    public static function isSafe(string $url): bool
+    {
+        $normalized = preg_replace('/[\x00-\x20]+/', '', $url) ?? '';
+
+        return preg_match('/^([a-z][a-z0-9+.\-]*):/i', $normalized, $matches) !== 1
+            || in_array(strtolower($matches[1]), self::ALLOWED_SCHEMES, true);
     }
 }

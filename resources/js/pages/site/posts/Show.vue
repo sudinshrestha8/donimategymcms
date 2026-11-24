@@ -5,20 +5,22 @@ import RichText from '@/components/site/RichText.vue';
 import SeoHead from '@/components/site/SeoHead.vue';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useTranslate } from '@/composables/useTranslate';
+import type { TranslatableRichText } from '@/lib/richText';
 import type { TranslatableValue } from '@/types/cms';
 
 defineProps<{
     post: {
         title: TranslatableValue;
-        excerpt: TranslatableValue;
-        body: TranslatableValue;
+        excerpt: TranslatableRichText;
+        excerpt_summary: TranslatableValue;
+        body: TranslatableRichText;
         category: string;
         cover_image: string | null;
         published_at: string;
     };
 }>();
 
-const { t } = useTranslate();
+const { t, richText } = useTranslate();
 const { formatDate } = useDateFormat();
 </script>
 
@@ -26,7 +28,7 @@ const { formatDate } = useDateFormat();
     <article>
         <SeoHead
             :title="post.title"
-            :description="post.excerpt"
+            :description="post.excerpt_summary"
             :image="post.cover_image"
         />
 
@@ -50,12 +52,12 @@ const { formatDate } = useDateFormat();
                 >
                     {{ t(post.title) }}
                 </h1>
-                <p
-                    v-if="t(post.excerpt)"
+                <RichText
+                    v-if="richText(post.excerpt)"
+                    :text="richText(post.excerpt)"
+                    formatted
                     class="mx-auto mt-5 max-w-2xl text-lg text-site-muted"
-                >
-                    {{ t(post.excerpt) }}
-                </p>
+                />
             </div>
         </header>
 
@@ -67,8 +69,9 @@ const { formatDate } = useDateFormat();
                 class="aspect-[16/9] rounded-card shadow-card-hover"
             />
             <RichText
-                v-if="t(post.body)"
-                :text="t(post.body)"
+                v-if="richText(post.body)"
+                :text="richText(post.body)"
+                formatted
                 class="mt-12 text-lg text-site-ink/85"
             />
         </div>

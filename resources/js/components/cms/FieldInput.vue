@@ -6,11 +6,14 @@ import type { PropType } from 'vue';
 import IconPicker from '@/components/cms/IconPicker.vue';
 import MediaPicker from '@/components/cms/MediaPicker.vue';
 import RepeaterField from '@/components/cms/RepeaterField.vue';
+import RichTextEditor from '@/components/cms/RichTextEditor.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { TEXT_ALIGNMENTS } from '@/lib/richText';
+import type { TextAlignment } from '@/lib/richText';
 import { cn } from '@/lib/utils';
 import type { FieldDefinition, FieldValues, Translatable } from '@/types/cms';
 
@@ -69,6 +72,21 @@ const textValue = computed<string>({
     },
 });
 
+const selectValue = computed<string>({
+    get: () => String(props.modelValue ?? ''),
+    set: (value) => emit('update:modelValue', value || null),
+});
+
+const inheritedAlignment = computed<TextAlignment>(() => {
+    const value = props.field.alignmentSource
+        ? props.values[props.field.alignmentSource]
+        : null;
+
+    return TEXT_ALIGNMENTS.includes(value as TextAlignment)
+        ? (value as TextAlignment)
+        : 'left';
+});
+
 const inputClass =
     'w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30';
 
@@ -94,7 +112,11 @@ function generateSlug(): void {
 
 <template>
     <div class="grid gap-2">
-        <Label v-if="field.type !== 'toggle'" :for="inputId">
+        <Label
+            v-if="field.type !== 'toggle'"
+            :id="`${inputId}-label`"
+            :for="inputId"
+        >
             {{ field.label }}
             <span v-if="field.required" class="text-destructive">*</span>
         </Label>
@@ -144,6 +166,17 @@ function generateSlug(): void {
             :class="inputClass"
         />
 
+        <RichTextEditor
+            v-else-if="field.type === 'rich_text'"
+            :id="inputId"
+            v-model="textValue"
+            :labelled-by="`${inputId}-label`"
+            :rows="field.rows"
+            :disabled="disabled"
+            :invalid="!!error"
+            :inherited-alignment="inheritedAlignment"
+        />
+
         <Input
             v-else-if="field.type === 'number'"
             :id="inputId"
@@ -183,18 +216,18 @@ function generateSlug(): void {
         <select
             v-else-if="field.type === 'select'"
             :id="inputId"
-            :value="modelValue ?? ''"
+            v-model="selectValue"
             :disabled="disabled"
             :aria-invalid="!!error"
             :class="cn(inputClass, 'h-9 py-1')"
-            @change="
-                emit(
-                    'update:modelValue',
-                    ($event.target as HTMLSelectElement).value || null,
-                )
-            "
         >
-            <option v-if="!field.required" value="">—</option>
+            <option
+                v-if="!field.required || field.placeholder"
+                value=""
+                :disabled="field.required"
+            >
+                {{ field.placeholder ?? '—' }}
+            </option>
             <option
                 v-for="option in field.options"
                 :key="option.value"

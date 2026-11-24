@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronUp, Copy, Plus, Trash2 } from '@lucide/vue';
+import {
+    ChevronDown,
+    ChevronUp,
+    Copy,
+    GripVertical,
+    Plus,
+    Trash2,
+} from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FieldList from '@/components/cms/FieldList.vue';
 import { Button } from '@/components/ui/button';
@@ -20,6 +27,15 @@ const emit = defineEmits<{
 }>();
 
 const expanded = ref<Set<number>>(new Set());
+const draggedIndex = ref<number | null>(null);
+const dropTargetIndex = ref<number | null>(null);
+
+const canDrag = computed(
+    () =>
+        props.field.reorderable &&
+        !props.disabled &&
+        props.modelValue.length > 1,
+);
 
 const canAdd = computed(
     () =>
@@ -103,17 +119,75 @@ function duplicate(index: number): void {
     emit('update:modelValue', items);
 }
 
-function move(index: number, direction: -1 | 1): void {
-    const target = index + direction;
+function move(from: number, to: number): void {
+    const length = props.modelValue.length;
 
-    if (target < 0 || target >= props.modelValue.length) {
+    if (from === to || from < 0 || from >= length || to < 0 || to >= length) {
         return;
     }
 
     const items = [...props.modelValue];
-    [items[index], items[target]] = [items[target], items[index]];
+    const [item] = items.splice(from, 1);
+    items.splice(to, 0, item);
     emit('update:modelValue', items);
     expanded.value = new Set();
+}
+
+function startDrag(event: DragEvent, index: number): void {
+    if (!canDrag.value || !event.dataTransfer) {
+        event.preventDefault();
+        return;
+    }
+
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('application/x-cms-reorder', String(index));
+    draggedIndex.value = index;
+}
+
+function dragOver(event: DragEvent, index: number): void {
+    if (draggedIndex.value === null || !canDrag.value) {
+        return;
+    }
+
+    event.preventDefault();
+    if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = 'move';
+    }
+    dropTargetIndex.value = draggedIndex.value === index ? null : index;
+}
+
+function dragLeave(event: DragEvent, index: number): void {
+    if (dropTargetIndex.value !== index) {
+        return;
+    }
+
+    const row = event.currentTarget;
+    const next = event.relatedTarget;
+    if (
+        row instanceof HTMLElement &&
+        next instanceof Node &&
+        row.contains(next)
+    ) {
+        return;
+    }
+
+    dropTargetIndex.value = null;
+}
+
+function endDrag(): void {
+    draggedIndex.value = null;
+    dropTargetIndex.value = null;
+}
+
+function drop(event: DragEvent, index: number): void {
+    if (draggedIndex.value === null || !canDrag.value) {
+        return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    move(draggedIndex.value, index);
+    endDrag();
 }
 </script>
 
@@ -126,10 +200,27 @@ function move(index: number, direction: -1 | 1): void {
                 cn(
                     'rounded-lg border bg-card',
                     hasErrors(index) && 'border-destructive',
+                    draggedIndex === index && 'opacity-50',
+                    dropTargetIndex === index &&
+                        'border-primary ring-2 ring-primary/30',
                 )
             "
+            @dragover="dragOver($event, index)"
+            @dragleave="dragLeave($event, index)"
+            @drop="drop($event, index)"
         >
             <div class="flex items-center gap-1 px-2 py-1.5">
+                <span
+                    v-if="canDrag"
+                    class="flex size-6 shrink-0 cursor-grab items-center justify-center rounded text-muted-foreground hover:bg-muted active:cursor-grabbing"
+                    title="Drag to reorder"
+                    aria-hidden="true"
+                    draggable="true"
+                    @dragstart.stop="startDrag($event, index)"
+                    @dragend.stop="endDrag"
+                >
+                    <GripVertical class="size-4" />
+                </span>
                 <button
                     type="button"
                     class="flex min-w-0 flex-1 items-center gap-2 rounded px-1.5 py-1 text-left text-sm font-medium hover:bg-muted"
@@ -153,7 +244,7 @@ function move(index: number, direction: -1 | 1): void {
                         size="icon-sm"
                         title="Move up"
                         :disabled="index === 0"
-                        @click="move(index, -1)"
+                        @click="move(index, index - 1)"
                     >
                         <ChevronUp />
                     </Button>
@@ -163,7 +254,7 @@ function move(index: number, direction: -1 | 1): void {
                         size="icon-sm"
                         title="Move down"
                         :disabled="index === modelValue.length - 1"
-                        @click="move(index, 1)"
+                        @click="move(index, index + 1)"
                     >
                         <ChevronDown />
                     </Button>

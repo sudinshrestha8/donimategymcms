@@ -187,6 +187,43 @@
     .site-container {
         @apply mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8;
     }
+
+    .cms-html {
+        @apply max-w-full overflow-auto wrap-break-word;
+        contain: paint;
+    }
+
+    .cms-html :where(h1, h2, h3, h4, h5, h6) {
+        @apply my-2 font-heading leading-tight font-bold;
+    }
+
+    .cms-html :where(h1, h2) {
+        @apply text-2xl;
+    }
+
+    .cms-html :where(p, blockquote, pre, table, ul, ol) {
+        @apply my-2;
+    }
+
+    .cms-html :where(ul, ol) {
+        @apply ps-6 text-start;
+    }
+
+    .cms-html :where(ul) {
+        @apply list-disc;
+    }
+
+    .cms-html :where(ol) {
+        @apply list-decimal;
+    }
+
+    .cms-html :where(a) {
+        @apply underline underline-offset-4;
+    }
+
+    .cms-html :where(th, td) {
+        @apply border border-current/20 p-2;
+    }
 }
 
 .reveal {

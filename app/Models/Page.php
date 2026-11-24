@@ -30,6 +30,8 @@ class Page extends Model
 
     public const string HOME_SLUG = 'home';
 
+    public const int MAX_BLOCKS = 40;
+
     /**
      * Get the attributes that should be cast.
      *

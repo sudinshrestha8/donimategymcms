@@ -43,6 +43,7 @@ function update(name: string, value: FormDataConvertible): void {
                 :disabled="disabled"
                 @update:model-value="update(field.name, $event)"
             />
+            <slot name="after-field" :field="field" />
         </div>
     </div>
 </template>

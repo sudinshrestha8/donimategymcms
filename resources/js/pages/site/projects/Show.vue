@@ -5,13 +5,14 @@ import RichText from '@/components/site/RichText.vue';
 import SeoHead from '@/components/site/SeoHead.vue';
 import SmartLink from '@/components/site/SmartLink.vue';
 import { useTranslate } from '@/composables/useTranslate';
+import type { TranslatableRichText } from '@/lib/richText';
 import type { TranslatableValue } from '@/types/cms';
 
 defineProps<{
     project: {
         title: TranslatableValue;
         summary: TranslatableValue;
-        body: TranslatableValue;
+        body: TranslatableRichText;
         category: string;
         year: number | null;
         period: string | null;
@@ -29,7 +30,7 @@ defineProps<{
     }[];
 }>();
 
-const { t } = useTranslate();
+const { t, richText } = useTranslate();
 </script>
 
 <template>
@@ -78,8 +79,9 @@ const { t } = useTranslate();
                         class="aspect-[16/9] rounded-card shadow-card-hover"
                     />
                     <RichText
-                        v-if="t(project.body)"
-                        :text="t(project.body)"
+                        v-if="richText(project.body)"
+                        :text="richText(project.body)"
+                        formatted
                         class="mt-10 text-lg text-site-muted"
                     />
                 </div>
