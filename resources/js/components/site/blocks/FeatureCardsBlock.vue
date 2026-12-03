@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, CircleCheck } from '@lucide/vue';
+import { ArrowRight, Check } from '@lucide/vue';
 import DynamicIcon from '@/components/site/DynamicIcon.vue';
 import SectionHeading from '@/components/site/SectionHeading.vue';
 import SiteSection from '@/components/site/SiteSection.vue';
@@ -41,9 +41,11 @@ const { t } = useTranslate();
             />
 
             <div
+                v-reveal
                 :class="
                     cn(
-                        'mt-14 grid gap-6',
+                        'mt-14 grid border-t border-l',
+                        inverted ? 'border-white/15' : 'border-site-border',
                         gridColumns[block.data.columns] ?? gridColumns['4'],
                     )
                 "
@@ -51,52 +53,72 @@ const { t } = useTranslate();
                 <article
                     v-for="(card, index) in block.data.cards"
                     :key="index"
-                    v-reveal="index * 90"
-                    class="group relative flex flex-col overflow-hidden rounded-card border border-site-border/80 bg-site-surface p-7 text-site-ink shadow-card transition duration-300 hover:-translate-y-1 hover:border-site-primary/60 hover:shadow-card-hover"
+                    class="card-intro"
+                    :class="
+                        cn(
+                            'flex flex-col border-r border-b p-7 md:p-8',
+                            inverted
+                                ? 'border-white/15 text-white'
+                                : 'border-site-border bg-site-surface text-site-ink',
+                        )
+                    "
                 >
-                    <span
+                    <div class="flex items-center justify-between">
+                        <DynamicIcon
+                            :name="card.icon"
+                            :class="cn('size-8', accent(card.color).text)"
+                        />
+                        <span
+                            :class="
+                                cn(
+                                    'font-heading text-sm font-semibold tracking-[0.2em] tabular-nums',
+                                    inverted
+                                        ? 'text-white/40'
+                                        : 'text-site-muted/70',
+                                )
+                            "
+                            aria-hidden="true"
+                        >
+                            {{ String(index + 1).padStart(2, '0') }}
+                        </span>
+                    </div>
+                    <h3
                         :class="
                             cn(
-                                'absolute inset-x-0 top-0 h-1',
-                                accent(card.color).bar,
-                            )
-                        "
-                        aria-hidden="true"
-                    />
-                    <span
-                        :class="
-                            cn(
-                                'flex size-14 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105',
-                                accent(card.color).tile,
+                                'mt-8 font-heading text-2xl leading-tight font-bold tracking-wide uppercase',
+                                inverted ? 'text-white' : 'text-site-heading',
                             )
                         "
                     >
-                        <DynamicIcon :name="card.icon" class="size-7" />
-                    </span>
-                    <h3 class="mt-6 font-heading text-2xl font-bold tracking-wide uppercase">
                         {{ t(card.title) }}
                     </h3>
                     <p
                         v-if="t(card.text)"
-                        class="mt-3 text-sm leading-relaxed text-site-muted"
+                        :class="
+                            cn(
+                                'mt-3 text-sm/relaxed',
+                                inverted ? 'text-white/70' : 'text-site-muted',
+                            )
+                        "
                     >
                         {{ t(card.text) }}
                     </p>
-                    <ul v-if="t(card.bullets)" class="mt-5 space-y-2.5 text-sm">
+                    <ul v-if="t(card.bullets)" class="mt-5 space-y-2 text-sm">
                         <li
                             v-for="bullet in splitLines(t(card.bullets))"
                             :key="bullet"
                             class="flex items-start gap-2.5"
                         >
-                            <CircleCheck
+                            <Check
                                 :class="
                                     cn(
                                         'mt-0.5 size-4 shrink-0',
                                         accent(card.color).text,
                                     )
                                 "
+                                aria-hidden="true"
                             />
-                            <span class="text-site-ink/85">{{ bullet }}</span>
+                            <span>{{ bullet }}</span>
                         </li>
                     </ul>
                     <SmartLink
@@ -104,14 +126,15 @@ const { t } = useTranslate();
                         :href="card.link_url"
                         :class="
                             cn(
-                                'mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold',
-                                accent(card.color).text,
+                                'group mt-auto inline-flex items-center gap-2 pt-7 font-heading text-base font-bold tracking-[0.12em] uppercase underline-offset-4 hover:underline',
+                                inverted ? 'text-white' : 'text-site-heading',
                             )
                         "
                     >
                         {{ t(card.link_label) }}
                         <ArrowRight
-                            class="size-4 transition-transform group-hover:translate-x-1"
+                            class="size-4 text-site-primary transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+                            aria-hidden="true"
                         />
                     </SmartLink>
                 </article>

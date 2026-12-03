@@ -35,14 +35,19 @@ const showName = computed(() => site.value.show_logo_name || !logo.value);
             :alt="t(site.company_name)"
             :class="
                 cn(
-                    'w-auto shrink-0 rounded-full object-contain transition-transform duration-300 hover:scale-105',
+                    'w-auto shrink-0 rounded-full object-contain',
                     size === 'lg' ? 'h-28' : 'h-16',
                 )
             "
         />
         <span v-if="showName" class="flex flex-col leading-tight">
             <span
-                class="font-heading text-xl font-bold tracking-wide text-site-heading uppercase"
+                :class="
+                    cn(
+                        'font-heading text-xl font-bold tracking-wide uppercase',
+                        light ? 'text-white' : 'text-site-heading',
+                    )
+                "
             >
                 {{ t(site.company_name) }}
             </span>

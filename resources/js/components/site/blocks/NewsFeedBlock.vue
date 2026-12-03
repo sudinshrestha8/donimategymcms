@@ -50,24 +50,30 @@ const { formatDate } = useDateFormat();
                 :inverted="inverted"
             />
 
-            <div class="mt-14 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+            <div
+                v-reveal
+                class="mt-14 grid gap-7 md:grid-cols-2 lg:grid-cols-3"
+            >
                 <SmartLink
-                    v-for="(post, index) in block.resolved.posts"
+                    v-for="post in block.resolved.posts"
                     :key="post.id"
-                    v-reveal="index * 100"
+                    class="card-intro"
                     :href="post.url"
-                    class="group flex flex-col overflow-hidden rounded-card border border-site-border/80 bg-site-surface text-site-ink shadow-card transition duration-300 hover:-translate-y-1 hover:border-site-primary/60 hover:shadow-card-hover"
+                    :class="[
+                        'group flex flex-col',
+                        inverted ? 'text-white' : 'text-site-ink',
+                    ]"
                 >
                     <CoverImage
                         :src="post.cover_image"
-                        :alt="t(post.title)"
+                        alt=""
                         icon="newspaper"
-                        class="aspect-[16/9]"
+                        class="aspect-video rounded-card"
                     />
-                    <div class="flex flex-1 flex-col p-6">
+                    <div class="flex flex-1 flex-col pt-5">
                         <div class="flex items-center gap-3 text-xs">
                             <span
-                                class="rounded-full bg-site-primary/15 px-2.5 py-1 font-semibold text-site-accent"
+                                class="bg-site-primary px-2 py-1 font-heading font-semibold tracking-[0.14em] text-white uppercase"
                             >
                                 {{ post.category }}
                             </span>
@@ -80,7 +86,7 @@ const { formatDate } = useDateFormat();
                             </span>
                         </div>
                         <h3
-                            class="mt-4 line-clamp-2 font-heading text-xl leading-snug font-bold tracking-wide uppercase transition-colors group-hover:text-site-accent"
+                            class="mt-4 line-clamp-2 font-heading text-2xl leading-tight font-bold tracking-wide uppercase decoration-site-primary decoration-2 underline-offset-4 group-hover:underline"
                         >
                             {{ t(post.title) }}
                         </h3>
@@ -92,11 +98,12 @@ const { formatDate } = useDateFormat();
                         </p>
                         <span
                             v-if="t(block.data.read_more_label)"
-                            class="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-site-accent"
+                            class="mt-auto inline-flex items-center gap-2 pt-5 font-heading text-sm font-bold tracking-[0.14em] uppercase"
+                            aria-hidden="true"
                         >
                             {{ t(block.data.read_more_label) }}
                             <ArrowRight
-                                class="size-4 transition-transform group-hover:translate-x-1"
+                                class="size-4 text-site-primary transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
                             />
                         </span>
                     </div>

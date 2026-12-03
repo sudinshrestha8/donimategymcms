@@ -11,8 +11,8 @@ import { useTranslate } from '@/composables/useTranslate';
 const { site, theme } = useSite();
 const { mediaUrl } = useTranslate();
 
-const radii = { sm: '8px', md: '16px', lg: '24px' } as const;
-const buttonRadii = { pill: '999px', rounded: '12px', square: '4px' } as const;
+const radii = { sm: '4px', md: '8px', lg: '16px' } as const;
+const buttonRadii = { pill: '999px', rounded: '6px', square: '2px' } as const;
 
 const themeStyle = computed(() => {
     const tokens = theme.value;
@@ -55,7 +55,8 @@ const fontsHref = computed(() => {
 
 const favicon = computed(() => mediaUrl(site.value.favicon));
 const pageBackground = computed(
-    () => `html { background-color: ${theme.value.background}; color-scheme: light; }`,
+    () =>
+        `html { background-color: ${theme.value.background}; color-scheme: light; }`,
 );
 </script>
 

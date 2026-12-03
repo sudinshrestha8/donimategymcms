@@ -23,12 +23,12 @@ const props = defineProps<{ block: RenderedBlock<CtaBannerData> }>();
 const { t, mediaUrl } = useTranslate();
 
 const image = computed(() => mediaUrl(props.block.data.image));
+const onRed = computed(() => !image.value && props.block.data.style !== 'dark');
 
 const styles: Record<string, string> = {
-    gradient:
-        'bg-gradient-to-br from-site-primary via-site-primary-dark to-site-dark',
-    accent: 'bg-gradient-to-br from-site-accent to-site-accent/80',
-    dark: 'bg-site-dark',
+    gradient: 'bg-site-primary',
+    accent: 'bg-site-accent',
+    dark: 'hatch bg-site-dark',
 };
 </script>
 
@@ -39,8 +39,10 @@ const styles: Record<string, string> = {
                 v-reveal
                 :class="
                     cn(
-                        'relative isolate overflow-hidden rounded-[calc(var(--site-radius)*1.5)] px-7 py-14 text-white shadow-card-hover md:px-14 md:py-16',
-                        styles[block.data.style] ?? styles.gradient,
+                        'relative isolate overflow-hidden rounded-card px-7 py-12 text-white md:px-14 md:py-16',
+                        image
+                            ? 'bg-site-dark'
+                            : (styles[block.data.style] ?? styles.gradient),
                     )
                 "
             >
@@ -56,56 +58,32 @@ const styles: Record<string, string> = {
                         loading="lazy"
                     />
                     <div
-                        class="absolute inset-0 bg-site-dark/75 lg:bg-transparent lg:bg-linear-to-r lg:from-site-dark/90 lg:via-site-dark/75 lg:to-site-dark/60"
+                        class="absolute inset-0 bg-site-dark/80 lg:bg-transparent lg:bg-linear-to-r lg:from-site-dark lg:via-site-dark/85 lg:to-site-dark/50"
                     />
                 </div>
-                <template v-else>
-                    <svg
-                        class="absolute inset-x-0 bottom-0 -z-10 h-2/3 w-full text-white/[0.06]"
-                        viewBox="0 0 1200 300"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                    >
-                        <path
-                            fill="currentColor"
-                            d="M0 300V180l150-90 120 70 180-130 160 120 140-80 170 100 140-70 140 60v140Z"
-                        />
-                    </svg>
-                    <div
-                        class="pointer-events-none absolute -top-20 -right-20 -z-10 size-72 rounded-full bg-site-accent/30 blur-3xl"
-                        aria-hidden="true"
-                    />
-                </template>
 
-                <div class="grid items-center gap-10 lg:grid-cols-12">
-                    <div :class="image ? 'lg:col-span-7' : 'lg:col-span-8'">
+                <div class="grid items-end gap-10 lg:grid-cols-12">
+                    <div class="lg:col-span-8">
                         <p
                             v-if="t(block.data.eyebrow)"
-                            class="mb-3 text-xs font-semibold tracking-[0.18em] text-white/70 uppercase"
+                            class="mb-4 font-heading text-sm font-semibold tracking-[0.22em] text-white/75 uppercase"
                         >
                             {{ t(block.data.eyebrow) }}
                         </p>
                         <h2
-                            class="font-heading text-3xl leading-tight font-bold text-balance md:text-4xl"
+                            class="font-heading text-title font-extrabold text-balance uppercase"
                         >
                             {{ t(block.data.title) }}
                         </h2>
                         <p
                             v-if="t(block.data.text)"
-                            class="mt-4 max-w-2xl text-lg text-white/80"
+                            class="mt-5 max-w-2xl text-lg/relaxed text-white/85"
                         >
                             {{ t(block.data.text) }}
                         </p>
                     </div>
                     <div
-                        :class="
-                            cn(
-                                'flex flex-wrap gap-4',
-                                image
-                                    ? 'lg:col-span-5'
-                                    : 'lg:col-span-4 lg:justify-end',
-                            )
-                        "
+                        class="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end"
                     >
                         <SiteButton
                             v-if="
@@ -113,11 +91,7 @@ const styles: Record<string, string> = {
                                 t(block.data.primary_cta_label)
                             "
                             :href="block.data.primary_cta_url"
-                            :variant="
-                                block.data.style === 'accent'
-                                    ? 'light'
-                                    : 'accent'
-                            "
+                            :variant="onRed ? 'light' : 'accent'"
                             size="lg"
                             arrow
                         >

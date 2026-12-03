@@ -35,45 +35,47 @@ const { t } = useTranslate();
                 :inverted="inverted"
             />
 
-            <div
+            <ul
+                v-reveal
                 :class="
                     cn(
-                        'mt-14 grid gap-6',
+                        'mt-14 grid gap-x-10',
                         gridColumns[block.data.columns] ?? gridColumns['3'],
                     )
                 "
             >
-                <div
+                <li
                     v-for="(item, index) in block.data.items"
                     :key="index"
-                    v-reveal="index * 70"
+                    class="card-intro"
                     :class="
                         cn(
-                            'group flex gap-5 rounded-card border p-6 transition duration-300 hover:-translate-y-0.5',
+                            'flex gap-5 border-t-2 py-7',
                             inverted
-                                ? 'border-white/10 bg-white/5 hover:bg-white/10'
-                                : 'border-site-border/80 bg-site-surface shadow-card hover:border-site-primary/60 hover:shadow-card-hover',
+                                ? 'border-white/15'
+                                : 'border-site-heading',
                         )
                     "
                 >
-                    <span
+                    <DynamicIcon
+                        :name="item.icon"
                         :class="
                             cn(
-                                'flex size-12 shrink-0 items-center justify-center rounded-xl',
+                                'mt-0.5 size-7 shrink-0',
                                 inverted
-                                    ? 'bg-white/10 text-site-accent'
-                                    : accent(item.color).tile,
+                                    ? 'text-site-primary'
+                                    : accent(item.color).text,
                             )
                         "
-                    >
-                        <DynamicIcon :name="item.icon" class="size-6" />
-                    </span>
+                    />
                     <div>
                         <h3
                             :class="
                                 cn(
-                                    'font-heading text-xl font-bold tracking-wide uppercase',
-                                    inverted ? 'text-white' : 'text-site-ink',
+                                    'font-heading text-xl leading-tight font-bold tracking-wide uppercase',
+                                    inverted
+                                        ? 'text-white'
+                                        : 'text-site-heading',
                                 )
                             "
                         >
@@ -83,7 +85,7 @@ const { t } = useTranslate();
                             v-if="t(item.text)"
                             :class="
                                 cn(
-                                    'mt-2 text-sm leading-relaxed',
+                                    'mt-2 text-sm/relaxed',
                                     inverted
                                         ? 'text-white/70'
                                         : 'text-site-muted',
@@ -93,8 +95,8 @@ const { t } = useTranslate();
                             {{ t(item.text) }}
                         </p>
                     </div>
-                </div>
-            </div>
+                </li>
+            </ul>
         </div>
     </SiteSection>
 </template>

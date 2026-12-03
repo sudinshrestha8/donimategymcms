@@ -14,19 +14,19 @@ const display = useCountUp(() => Number(props.value) || 0, element);
 </script>
 
 <template>
-    <div ref="element" class="px-4 text-center">
+    <div ref="element" class="border-l-2 border-white/15 pl-5">
         <p
-            class="font-heading text-4xl font-extrabold tracking-tight text-white md:text-5xl"
+            class="font-heading text-stat font-extrabold text-white tabular-nums"
         >
             {{ display.toLocaleString()
-            }}<span class="text-site-accent">{{ suffix }}</span>
+            }}<span class="text-site-primary">{{ suffix }}</span>
         </p>
         <p
-            class="mt-2 font-heading text-sm font-semibold tracking-wide text-white uppercase"
+            class="mt-3 font-heading text-base font-semibold tracking-[0.14em] text-white uppercase"
         >
             {{ label }}
         </p>
-        <p v-if="description" class="mt-1 text-xs text-white/65">
+        <p v-if="description" class="mt-1 text-sm text-white/60">
             {{ description }}
         </p>
     </div>

@@ -51,7 +51,9 @@ const { t } = useTranslate();
                         allowfullscreen
                     />
                     <div class="p-6">
-                        <h3 class="font-heading text-xl leading-snug font-bold tracking-wide uppercase">
+                        <h3
+                            class="font-heading text-xl leading-snug font-bold tracking-wide uppercase"
+                        >
                             {{ t(video.title) }}
                         </h3>
                         <p

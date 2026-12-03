@@ -31,18 +31,9 @@ const socials = computed(() => {
 </script>
 
 <template>
-    <footer class="relative overflow-hidden bg-site-dark text-white/70">
+    <footer class="border-t-4 border-site-primary bg-site-dark text-white/70">
         <div
-            class="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-transparent via-site-primary to-transparent"
-            aria-hidden="true"
-        />
-        <div
-            class="pointer-events-none absolute -top-40 -right-40 size-[28rem] rounded-full bg-site-primary/20 blur-3xl"
-            aria-hidden="true"
-        />
-
-        <div
-            class="site-container relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-12"
+            class="site-container grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-12"
         >
             <div class="lg:col-span-4">
                 <SiteLogo light size="lg" />
@@ -60,7 +51,7 @@ const socials = computed(() => {
                         target="_blank"
                         rel="noopener noreferrer"
                         :aria-label="social.platform"
-                        class="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:-translate-y-0.5 hover:bg-site-primary"
+                        class="flex size-11 items-center justify-center rounded-button border border-white/20 text-white transition-colors hover:border-site-primary hover:bg-site-primary"
                     >
                         <SocialIcon
                             :platform="social.platform"
@@ -152,7 +143,9 @@ const socials = computed(() => {
                         </span>
                     </li>
                     <li v-if="t(site.working_hours)" class="flex gap-3">
-                        <Clock class="mt-0.5 size-4 shrink-0 text-site-accent" />
+                        <Clock
+                            class="mt-0.5 size-4 shrink-0 text-site-accent"
+                        />
                         <span>{{ t(site.working_hours) }}</span>
                     </li>
                 </ul>

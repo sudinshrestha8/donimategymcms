@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Quote, Star } from '@lucide/vue';
+import { Star } from '@lucide/vue';
 import SectionHeading from '@/components/site/SectionHeading.vue';
 import SiteSection from '@/components/site/SiteSection.vue';
 import { useTranslate } from '@/composables/useTranslate';
@@ -50,64 +50,107 @@ function initials(name: string): string {
                 :inverted="inverted"
             />
 
-            <div class="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div
+                v-reveal
+                class="mt-14 grid gap-x-10 gap-y-12 md:grid-cols-2 lg:grid-cols-3"
+            >
                 <figure
                     v-for="(review, index) in block.data.reviews"
                     :key="index"
-                    v-reveal="index * 90"
-                    class="group relative flex flex-col overflow-hidden rounded-card border border-site-border/80 bg-site-surface p-7 text-site-ink shadow-card transition duration-300 hover:-translate-y-1 hover:border-site-primary/60 hover:shadow-card-hover"
+                    class="card-intro"
+                    :class="
+                        cn(
+                            'flex flex-col border-t-2 pt-6',
+                            inverted
+                                ? 'border-white/30'
+                                : 'border-site-heading',
+                        )
+                    "
                 >
-                    <Quote
-                        class="absolute -top-2 -right-2 size-24 rotate-12 text-site-primary/10 transition-transform duration-500 group-hover:rotate-0"
-                        aria-hidden="true"
-                    />
-                    <div
-                        class="relative flex gap-1 text-site-accent"
-                        :aria-label="`${review.rating} out of 5 stars`"
-                    >
-                        <Star
-                            v-for="n in 5"
-                            :key="n"
-                            :class="
-                                cn(
-                                    'size-5',
-                                    n <= Number(review.rating)
-                                        ? 'fill-current'
-                                        : 'text-site-border',
-                                )
-                            "
-                        />
+                    <div class="flex items-center justify-between">
+                        <span
+                            class="font-heading text-6xl leading-none font-extrabold text-site-primary"
+                            aria-hidden="true"
+                        >
+                            &ldquo;
+                        </span>
+                        <span
+                            class="flex gap-0.5 text-site-primary"
+                            role="img"
+                            :aria-label="`${review.rating} out of 5 stars`"
+                        >
+                            <Star
+                                v-for="n in 5"
+                                :key="n"
+                                :class="
+                                    cn(
+                                        'size-4',
+                                        n <= Number(review.rating)
+                                            ? 'fill-current'
+                                            : inverted
+                                              ? 'text-white/25'
+                                              : 'text-site-border',
+                                    )
+                                "
+                                aria-hidden="true"
+                            />
+                        </span>
                     </div>
                     <blockquote
-                        class="relative mt-5 flex-1 text-base leading-relaxed text-site-ink"
+                        :class="
+                            cn(
+                                'mt-2 flex-1 text-lg/relaxed text-pretty',
+                                inverted ? 'text-white' : 'text-site-heading',
+                            )
+                        "
                     >
-                        “{{ t(review.quote) }}”
+                        {{ t(review.quote) }}
                     </blockquote>
-                    <figcaption
-                        class="mt-6 flex items-center gap-3 border-t border-site-border/70 pt-5"
-                    >
+                    <figcaption class="mt-6 flex items-center gap-3">
                         <img
                             v-if="mediaUrl(review.photo)"
                             :src="mediaUrl(review.photo) ?? undefined"
-                            :alt="review.name"
-                            class="size-12 rounded-full object-cover ring-2 ring-site-primary/50"
+                            alt=""
+                            class="size-11 rounded-full object-cover"
                             loading="lazy"
                         />
                         <span
                             v-else
-                            class="flex size-12 items-center justify-center rounded-full bg-site-primary font-heading text-lg font-bold text-white"
+                            :class="
+                                cn(
+                                    'flex size-11 items-center justify-center rounded-full font-heading text-base font-bold',
+                                    inverted
+                                        ? 'bg-white text-site-heading'
+                                        : 'bg-site-heading text-white',
+                                )
+                            "
+                            aria-hidden="true"
                         >
                             {{ initials(review.name) }}
                         </span>
                         <span>
                             <span
-                                class="block font-heading text-lg font-bold tracking-wide text-site-heading uppercase"
+                                :class="
+                                    cn(
+                                        'block font-heading text-lg leading-tight font-bold tracking-wide uppercase',
+                                        inverted
+                                            ? 'text-white'
+                                            : 'text-site-heading',
+                                    )
+                                "
                             >
                                 {{ review.name }}
                             </span>
                             <span
                                 v-if="t(review.role)"
-                                class="block text-xs text-site-muted"
+                                :class="
+                                    cn(
+                                        'block text-sm',
+                                        inverted
+                                            ? 'text-white/60'
+                                            : 'text-site-muted',
+                                    )
+                                "
                             >
                                 {{ t(review.role) }}
                             </span>

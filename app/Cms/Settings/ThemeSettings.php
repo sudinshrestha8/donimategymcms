@@ -13,7 +13,11 @@ class ThemeSettings extends SettingsGroup
      */
     public const array FONTS = [
         'Barlow Condensed' => 'Barlow Condensed',
+        'Saira Condensed' => 'Saira Condensed',
+        'Big Shoulders Display' => 'Big Shoulders Display',
         'Oswald' => 'Oswald',
+        'Archivo' => 'Archivo',
+        'Barlow' => 'Barlow',
         'Poppins' => 'Poppins',
         'Inter' => 'Inter',
         'Open Sans' => 'Open Sans',
@@ -58,8 +62,8 @@ class ThemeSettings extends SettingsGroup
             Field::color('heading')->label('Headings')->default('#18181B')->required()->half(),
             Field::color('dark')->label('Charcoal sections (footer, banners)')->default('#1F1F23')->required()->half(),
             Field::select('heading_font', self::FONTS)->default('Barlow Condensed')->required()->half(),
-            Field::select('body_font', self::FONTS)->default('Inter')->required()->half(),
-            Field::select('radius', ['sm' => 'Subtle (8px)', 'md' => 'Rounded (16px)', 'lg' => 'Soft (24px)'])
+            Field::select('body_font', self::FONTS)->default('Archivo')->required()->half(),
+            Field::select('radius', ['sm' => 'Sharp (4px)', 'md' => 'Subtle (8px)', 'lg' => 'Soft (16px)'])
                 ->label('Card corners')
                 ->default('md')
                 ->required()

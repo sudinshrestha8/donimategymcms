@@ -40,29 +40,41 @@ const { t } = useTranslate();
             />
 
             <div
-                class="mt-14 grid gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                v-reveal
+                class="mt-14 grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             >
                 <article
                     v-for="(member, index) in block.data.staff_members"
                     :key="index"
-                    class="group overflow-hidden rounded-card border border-site-border/80 bg-site-surface text-site-ink shadow-card"
+                    class="card-intro"
+                    :class="inverted ? 'text-white' : 'text-site-ink'"
                 >
                     <CoverImage
                         :src="member.photo"
                         alt=""
                         icon="users"
-                        class="aspect-4/3"
+                        class="aspect-4/5 rounded-card"
                     />
-                    <div class="p-6">
-                        <h3 class="font-heading text-xl leading-snug font-bold tracking-wide uppercase">
+                    <div class="mt-5 border-l-2 border-site-primary pl-4">
+                        <h3
+                            :class="[
+                                'font-heading text-2xl leading-tight font-bold tracking-wide uppercase',
+                                inverted ? 'text-white' : 'text-site-heading',
+                            ]"
+                        >
                             {{ t(member.name) }}
                         </h3>
-                        <p class="mt-1 text-sm font-semibold text-site-accent">
+                        <p
+                            class="mt-1 font-heading text-sm font-semibold tracking-[0.14em] text-site-primary uppercase"
+                        >
                             {{ t(member.role) }}
                         </p>
                         <p
                             v-if="t(member.bio)"
-                            class="mt-3 text-sm leading-relaxed whitespace-pre-line text-site-muted"
+                            :class="[
+                                'mt-3 text-sm leading-relaxed whitespace-pre-line',
+                                inverted ? 'text-white/70' : 'text-site-muted',
+                            ]"
                         >
                             {{ t(member.bio) }}
                         </p>

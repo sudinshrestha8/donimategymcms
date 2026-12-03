@@ -32,23 +32,25 @@ const { formatDate } = useDateFormat();
             :image="post.cover_image"
         />
 
-        <header class="bg-site-soft pt-16 pb-28 md:pt-20">
-            <div class="site-container max-w-4xl text-center">
-                <div class="flex items-center justify-center gap-3 text-sm">
+        <header
+            class="hatch border-b-4 border-site-primary bg-site-dark pt-16 pb-28 text-white md:pt-20"
+        >
+            <div class="site-container max-w-4xl">
+                <div class="flex flex-wrap items-center gap-3 text-sm">
                     <span
-                        class="rounded-full bg-site-accent/10 px-3 py-1 font-semibold text-site-accent"
+                        class="bg-site-primary px-2 py-1 font-heading font-semibold tracking-[0.14em] uppercase"
                     >
                         {{ post.category }}
                     </span>
-                    <span class="flex items-center gap-1.5 text-site-muted">
-                        <Calendar class="size-4" />
+                    <span class="flex items-center gap-1.5 text-white/70">
+                        <Calendar class="size-4" aria-hidden="true" />
                         <time :datetime="post.published_at">{{
                             formatDate(post.published_at)
                         }}</time>
                     </span>
                 </div>
                 <h1
-                    class="mt-6 font-heading text-3xl leading-tight font-extrabold text-balance text-site-heading md:text-5xl"
+                    class="mt-6 font-heading text-title font-extrabold text-balance uppercase"
                 >
                     {{ t(post.title) }}
                 </h1>
@@ -56,7 +58,8 @@ const { formatDate } = useDateFormat();
                     v-if="richText(post.excerpt)"
                     :text="richText(post.excerpt)"
                     formatted
-                    class="mx-auto mt-5 max-w-2xl text-lg text-site-muted"
+                    inverted
+                    class="mt-5 max-w-2xl text-lg text-white/75"
                 />
             </div>
         </header>
@@ -65,8 +68,8 @@ const { formatDate } = useDateFormat();
             <CoverImage
                 v-if="post.cover_image"
                 :src="post.cover_image"
-                :alt="t(post.title)"
-                class="aspect-[16/9] rounded-card shadow-card-hover"
+                alt=""
+                class="aspect-video rounded-card"
             />
             <RichText
                 v-if="richText(post.body)"

@@ -14,14 +14,16 @@ const primaryEmail = computed(() => site.value.emails?.[0]?.address);
 const primaryPhone = computed(() => site.value.phones?.[0]?.number);
 const primaryAddress = computed(() => t(site.value.addresses?.[0]?.address));
 const socials = computed(() =>
-    (site.value.socials ?? []).filter((social) => social.platform !== 'whatsapp'),
+    (site.value.socials ?? []).filter(
+        (social) => social.platform !== 'whatsapp',
+    ),
 );
 </script>
 
 <template>
-    <div class="bg-site-primary text-xs text-white/90">
+    <div class="bg-site-dark text-sm text-white/80">
         <div
-            class="site-container flex h-10 items-center justify-between gap-4"
+            class="site-container flex min-h-10 items-center justify-between gap-4 py-1.5"
         >
             <div class="flex min-w-0 items-center gap-5">
                 <a
@@ -29,7 +31,10 @@ const socials = computed(() =>
                     :href="`tel:${primaryPhone.replace(/[^\d+]/g, '')}`"
                     class="flex items-center gap-1.5 font-semibold transition hover:text-white"
                 >
-                    <Phone class="size-3.5 text-white" />
+                    <Phone
+                        class="size-3.5 text-site-primary"
+                        aria-hidden="true"
+                    />
                     {{ primaryPhone }}
                 </a>
                 <a
@@ -37,21 +42,27 @@ const socials = computed(() =>
                     :href="`mailto:${primaryEmail}`"
                     class="hidden items-center gap-1.5 truncate transition hover:text-white sm:flex"
                 >
-                    <Mail class="size-3.5 shrink-0 text-white" />
+                    <Mail
+                        class="size-3.5 shrink-0 text-site-primary"
+                        aria-hidden="true"
+                    />
                     <span class="truncate">{{ primaryEmail }}</span>
                 </a>
                 <span
                     v-if="primaryAddress"
                     class="hidden items-center gap-1.5 md:flex"
                 >
-                    <MapPin class="size-3.5 text-white" />
+                    <MapPin
+                        class="size-3.5 text-site-primary"
+                        aria-hidden="true"
+                    />
                     {{ primaryAddress }}
                 </span>
             </div>
             <div class="flex items-center gap-4">
                 <span
                     v-if="t(site.topbar_text)"
-                    class="hidden font-heading tracking-[0.2em] text-white/90 uppercase lg:inline"
+                    class="hidden font-heading tracking-[0.2em] text-white/70 uppercase lg:inline"
                 >
                     {{ t(site.topbar_text) }}
                 </span>

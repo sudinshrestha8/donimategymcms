@@ -21,12 +21,12 @@ const url = computed(() => mediaUrl(props.src));
             v-if="url"
             :src="url"
             :alt="alt"
-            class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+            class="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
             loading="lazy"
         />
         <div
             v-else
-            class="flex h-full w-full items-center justify-center bg-linear-to-br from-site-primary to-site-primary-dark"
+            class="hatch flex h-full w-full items-center justify-center bg-site-dark"
         >
             <DynamicIcon
                 :name="icon || 'dumbbell'"

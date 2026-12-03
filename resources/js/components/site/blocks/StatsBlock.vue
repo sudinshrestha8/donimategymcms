@@ -25,26 +25,18 @@ const { t } = useTranslate();
         <div class="site-container">
             <div
                 v-reveal
-                class="relative overflow-hidden rounded-[calc(var(--site-radius)*1.5)] bg-gradient-to-br from-site-primary to-site-primary-dark px-6 py-12 shadow-card-hover md:px-12 md:py-14"
+                class="hatch rounded-card border-b-4 border-site-primary bg-site-dark px-6 py-10 md:px-12 md:py-12"
             >
-                <div
-                    class="pointer-events-none absolute -top-24 -left-24 size-72 rounded-full bg-white/10 blur-2xl"
-                    aria-hidden="true"
-                />
-                <div
-                    class="pointer-events-none absolute -right-20 -bottom-28 size-80 rounded-full bg-site-accent/25 blur-3xl"
-                    aria-hidden="true"
-                />
                 <h2
                     v-if="t(block.data.title)"
-                    class="relative mb-10 text-center font-heading text-2xl font-bold text-white md:text-3xl"
+                    class="mb-10 font-heading text-2xl font-bold tracking-wide text-white uppercase md:text-3xl"
                 >
                     {{ t(block.data.title) }}
                 </h2>
                 <div
                     :class="
                         cn(
-                            'relative grid grid-cols-2 gap-y-10 md:divide-x md:divide-white/15',
+                            'grid grid-cols-2 gap-x-6 gap-y-10',
                             block.data.items.length === 3 && 'md:grid-cols-3',
                             block.data.items.length >= 4 && 'md:grid-cols-4',
                         )

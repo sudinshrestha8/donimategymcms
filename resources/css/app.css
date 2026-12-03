@@ -81,9 +81,20 @@
     --radius-card: var(--site-radius);
     --radius-button: var(--site-button-radius);
 
-    --shadow-card: 0 4px 20px rgb(24 24 27 / 0.07);
-    --shadow-card-hover: 0 14px 44px
-        color-mix(in srgb, var(--site-primary) 28%, transparent);
+    --shadow-card: 0 1px 2px rgb(24 24 27 / 0.06);
+    --shadow-card-hover: 0 12px 32px -12px rgb(24 24 27 / 0.25);
+
+    /* Fluid headline scale: the maximum stays within 2.5x the minimum so browser zoom can still reach 200%. */
+    --text-display: clamp(3rem, 1.6rem + 5.6vw, 7rem);
+    --text-display--line-height: 0.88;
+    --text-display--letter-spacing: -0.01em;
+    --text-page: clamp(2.75rem, 1.6rem + 4.6vw, 6rem);
+    --text-page--line-height: 0.9;
+    --text-page--letter-spacing: -0.01em;
+    --text-title: clamp(2.25rem, 1.6rem + 2.6vw, 4.5rem);
+    --text-title--line-height: 0.95;
+    --text-stat: clamp(2.5rem, 1.8rem + 2.8vw, 4.5rem);
+    --text-stat--line-height: 1;
 }
 
 :root {
@@ -104,9 +115,9 @@
     --site-heading: #18181b;
     --site-font-heading:
         'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
-    --site-font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --site-radius: 16px;
-    --site-button-radius: 12px;
+    --site-font-body: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+    --site-radius: 8px;
+    --site-button-radius: 6px;
 }
 
 :root {
@@ -233,132 +244,222 @@
     }
 }
 
-.reveal {
-    opacity: 0;
-    transform: translateY(24px);
-    transition:
-        opacity 0.6s ease,
-        transform 0.6s ease;
-}
-
-.reveal-visible {
-    opacity: 1;
-    transform: none;
-}
-
-@keyframes site-marquee {
-    from {
-        transform: translateX(0);
-    }
-
-    to {
-        transform: translateX(-50%);
-    }
-}
-
-.animate-marquee {
-    animation: site-marquee 40s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .animate-marquee {
-        animation: none;
-    }
-}
-
-@keyframes site-float {
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-10px);
-    }
-}
-
-@keyframes site-pulse-ring {
-    0% {
-        transform: scale(1);
-        opacity: 0.55;
-    }
-
-    100% {
-        transform: scale(1.7);
-        opacity: 0;
-    }
-}
-
-@keyframes site-slide-up {
+/*
+ * Scroll-linked entrance for content blocks. Decorative, so browsers without
+ * scroll-driven animations simply show the content with no fallback.
+ */
+@keyframes site-reveal {
     from {
         opacity: 0;
-        transform: translateY(18px);
-    }
-
-    to {
-        opacity: 1;
-        transform: none;
+        translate: 0 1.5rem;
     }
 }
 
-@keyframes site-shine {
+@media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        .reveal {
+            animation: site-reveal linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 70%;
+        }
+    }
+}
+
+/*
+ * Cards rise in one after another when a page is opened. Grids below the fold
+ * finish this before they are seen, and are revealed by `.reveal` on scroll instead.
+ */
+@keyframes site-card-in {
     from {
-        transform: translateX(-120%) skewX(-20deg);
-    }
-
-    to {
-        transform: translateX(320%) skewX(-20deg);
+        opacity: 0;
+        translate: 0 2rem;
+        scale: 0.97;
     }
 }
 
-.animate-float {
-    animation: site-float 6s ease-in-out infinite;
+@media (prefers-reduced-motion: no-preference) {
+    .card-intro {
+        --stagger-time: 90ms;
+        animation: site-card-in 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        animation-delay: calc(var(--sibling-index, 1) * var(--stagger-time));
+    }
+
+    @supports (animation-delay: calc(sibling-index() * 0.1s)) {
+        .card-intro {
+            animation-delay: calc(
+                min(sibling-index(), 10) * var(--stagger-time)
+            );
+        }
+    }
+
+    @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+        .card-intro:nth-child(2) {
+            --sibling-index: 2;
+        }
+
+        .card-intro:nth-child(3) {
+            --sibling-index: 3;
+        }
+
+        .card-intro:nth-child(4) {
+            --sibling-index: 4;
+        }
+
+        .card-intro:nth-child(5) {
+            --sibling-index: 5;
+        }
+
+        .card-intro:nth-child(6) {
+            --sibling-index: 6;
+        }
+
+        .card-intro:nth-child(7) {
+            --sibling-index: 7;
+        }
+
+        .card-intro:nth-child(8) {
+            --sibling-index: 8;
+        }
+
+        .card-intro:nth-child(9) {
+            --sibling-index: 9;
+        }
+
+        .card-intro:nth-child(n + 10) {
+            --sibling-index: 10;
+        }
+    }
 }
 
-.animate-pulse-ring {
-    animation: site-pulse-ring 2s ease-out infinite;
+/* Solid buttons give press feedback; spatial motion stays opt-in. */
+@media (prefers-reduced-motion: no-preference) {
+    .press {
+        transition-property: color, background-color, border-color, scale;
+    }
+
+    .press:active {
+        scale: 0.97;
+    }
 }
 
-.animate-slide-up {
-    animation: site-slide-up 0.7s ease both;
-}
-
-/* A diagonal light sweep used on solid buttons. */
-.btn-shine {
+/* Primary navigation: the current page gets an underline, not just a colour change. */
+.site-nav-link {
     position: relative;
-    overflow: hidden;
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    align-items: center;
+    padding-inline: 0.75rem;
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--site-heading);
+    transition: color 150ms ease-out;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0.75rem;
+        inset-block-end: 0.25rem;
+        block-size: 2px;
+        background: var(--site-primary);
+        scale: 0 1;
+        transform-origin: left;
+        transition: scale 200ms ease-out;
+    }
+
+    &:hover::after,
+    &.is-active::after {
+        scale: 1 1;
+    }
+
+    &.is-active {
+        color: var(--site-primary);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--site-primary);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &::after {
+            transition: none;
+        }
+    }
+
+    @media (forced-colors: active) {
+        &::after {
+            background: CanvasText;
+        }
+    }
 }
 
-.btn-shine::after {
-    content: '';
+.site-nav-dropdown {
     position: absolute;
-    inset: 0 auto 0 0;
-    width: 40%;
-    background: linear-gradient(
-        90deg,
-        transparent,
-        rgb(255 255 255 / 0.28),
-        transparent
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline;
+    inset: auto;
+    height: auto;
+    inline-size: max-content;
+    min-inline-size: 16rem;
+    max-inline-size: 22rem;
+    margin: 0;
+    margin-block-start: 0.5rem;
+    overflow: visible;
+    transform-origin: top left;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 100%;
+        block-size: 0.5rem;
+    }
+
+    &:is(:popover-open, .\:popover-open) {
+        animation: site-fade-in 150ms ease-out both;
+
+        @media (prefers-reduced-motion: no-preference) {
+            animation:
+                site-grow 220ms ease-out both,
+                site-fade-in 150ms ease-out both;
+        }
+    }
+}
+
+@supports not (position-area: block-end) {
+    .site-nav-dropdown {
+        position: fixed;
+        margin: 0;
+    }
+}
+
+@supports not selector(:popover-open) {
+    [popover]:not(.\:popover-open) {
+        display: none;
+    }
+}
+
+@keyframes site-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes site-grow {
+    from {
+        scale: 0.96;
+        translate: 0 -0.25rem;
+    }
+}
+
+/* A thin diagonal hatch used as a quiet texture on dark panels. */
+.hatch {
+    background-image: repeating-linear-gradient(
+        -45deg,
+        rgb(255 255 255 / 0.04) 0 1px,
+        transparent 1px 14px
     );
-    transform: translateX(-120%) skewX(-20deg);
-    pointer-events: none;
-}
-
-.btn-shine:hover::after {
-    animation: site-shine 0.8s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .animate-float,
-    .animate-pulse-ring,
-    .animate-slide-up,
-    .btn-shine:hover::after {
-        animation: none;
-    }
-
-    .reveal {
-        opacity: 1;
-        transform: none;
-        transition: none;
-    }
 }

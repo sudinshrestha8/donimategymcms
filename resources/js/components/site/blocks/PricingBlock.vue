@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Ticket } from '@lucide/vue';
 import DynamicIcon from '@/components/site/DynamicIcon.vue';
 import SectionHeading from '@/components/site/SectionHeading.vue';
 import SiteButton from '@/components/site/SiteButton.vue';
@@ -47,9 +46,10 @@ const { t } = useTranslate();
             />
 
             <div
+                v-reveal
                 :class="
                     cn(
-                        'mt-14 grid items-stretch gap-6',
+                        'mt-14 grid items-stretch gap-5',
                         gridColumns[block.data.columns] ?? gridColumns['4'],
                     )
                 "
@@ -57,107 +57,148 @@ const { t } = useTranslate();
                 <article
                     v-for="(group, index) in block.data.groups"
                     :key="index"
-                    v-reveal="index * 90"
+                    class="card-intro"
                     :class="
                         cn(
-                            'group relative flex flex-col overflow-hidden rounded-card border bg-site-surface p-7 text-site-ink shadow-card transition duration-300 hover:-translate-y-1.5 hover:shadow-card-hover',
+                            'relative flex flex-col rounded-card border p-7',
                             group.featured
-                                ? 'border-site-primary bg-linear-to-b from-site-primary/10 via-site-surface to-site-surface shadow-card-hover'
-                                : 'border-site-border/80 hover:border-site-primary/60',
+                                ? 'hatch border-site-dark bg-site-dark text-white'
+                                : 'border-site-border bg-site-surface text-site-ink',
                         )
                     "
                 >
-                    <span
+                    <div class="flex items-start justify-between gap-3">
+                        <DynamicIcon
+                            :name="group.icon || 'dumbbell'"
+                            class="size-7 text-site-primary"
+                        />
+                        <span
+                            v-if="t(group.badge)"
+                            class="bg-site-primary px-2.5 py-1 font-heading text-xs font-bold tracking-[0.18em] text-white uppercase"
+                        >
+                            {{ t(group.badge) }}
+                        </span>
+                    </div>
+                    <h3
                         :class="
                             cn(
-                                'absolute inset-x-0 top-0 h-1',
+                                'mt-6 font-heading text-3xl leading-none font-extrabold uppercase',
                                 group.featured
-                                    ? 'bg-linear-to-r from-site-primary via-site-accent to-site-primary'
-                                    : 'bg-site-border transition-colors duration-300 group-hover:bg-site-primary',
+                                    ? 'text-white'
+                                    : 'text-site-heading',
                             )
                         "
-                        aria-hidden="true"
-                    />
-                    <span
-                        v-if="t(group.badge)"
-                        class="absolute top-4 right-4 rounded-full bg-site-primary px-3 py-1 font-heading text-xs font-bold tracking-widest text-white uppercase"
-                    >
-                        {{ t(group.badge) }}
-                    </span>
-
-                    <span
-                        class="flex size-14 items-center justify-center rounded-2xl bg-site-primary/15 text-site-accent transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
-                    >
-                        <DynamicIcon :name="group.icon || 'dumbbell'" class="size-7" />
-                    </span>
-                    <h3
-                        class="mt-5 font-heading text-3xl font-extrabold tracking-wide text-site-heading uppercase"
                     >
                         {{ t(group.title) }}
                     </h3>
                     <p
                         v-if="t(group.description)"
-                        class="mt-2 text-sm text-site-muted"
+                        :class="
+                            cn(
+                                'mt-2 text-sm',
+                                group.featured
+                                    ? 'text-white/70'
+                                    : 'text-site-muted',
+                            )
+                        "
                     >
                         {{ t(group.description) }}
                     </p>
 
-                    <ul class="mt-6 flex-1 divide-y divide-site-border/70">
-                        <li
+                    <dl
+                        :class="
+                            cn(
+                                'mt-6 flex-1 divide-y border-t',
+                                group.featured
+                                    ? 'divide-white/15 border-white/15'
+                                    : 'divide-site-border border-site-border',
+                            )
+                        "
+                    >
+                        <div
                             v-for="(plan, planIndex) in group.plans"
                             :key="planIndex"
                             class="flex items-baseline justify-between gap-4 py-3.5"
                         >
-                            <span class="text-sm font-medium text-site-ink">
+                            <dt
+                                :class="
+                                    cn(
+                                        'text-sm',
+                                        group.featured
+                                            ? 'text-white/80'
+                                            : 'text-site-ink',
+                                    )
+                                "
+                            >
                                 {{ t(plan.duration) }}
-                            </span>
-                            <span class="text-right whitespace-nowrap">
+                            </dt>
+                            <dd class="text-right whitespace-nowrap">
                                 <span
-                                    class="mr-1 text-xs font-semibold tracking-wider text-site-muted uppercase"
+                                    :class="
+                                        cn(
+                                            'mr-1 text-xs font-semibold tracking-wider uppercase',
+                                            group.featured
+                                                ? 'text-white/60'
+                                                : 'text-site-muted',
+                                        )
+                                    "
                                 >
                                     {{ block.data.currency }}
                                 </span>
                                 <span
-                                    class="font-heading text-3xl font-extrabold text-site-heading transition-colors group-hover:text-site-accent"
+                                    :class="
+                                        cn(
+                                            'font-heading text-3xl font-extrabold tabular-nums',
+                                            group.featured
+                                                ? 'text-white'
+                                                : 'text-site-heading',
+                                        )
+                                    "
                                 >
                                     {{ plan.price }}
                                 </span>
-                            </span>
-                        </li>
-                    </ul>
+                            </dd>
+                        </div>
+                    </dl>
                 </article>
             </div>
 
             <div
                 v-if="block.data.admission_price"
-                v-reveal="120"
-                class="relative mt-8 flex flex-col items-start justify-between gap-6 overflow-hidden rounded-card border border-site-primary/40 bg-linear-to-r from-site-primary/10 via-site-surface to-site-surface p-7 md:flex-row md:items-center md:p-8"
+                v-reveal
+                :class="
+                    cn(
+                        'mt-8 flex flex-col items-start justify-between gap-6 border-y-2 py-7 md:flex-row md:items-center',
+                        inverted ? 'border-white/30' : 'border-site-heading',
+                    )
+                "
             >
-                <div class="flex items-center gap-5">
-                    <span
-                        class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-site-primary text-white"
+                <div>
+                    <p
+                        :class="
+                            cn(
+                                'font-heading text-2xl font-bold tracking-wide uppercase',
+                                inverted ? 'text-white' : 'text-site-heading',
+                            )
+                        "
                     >
-                        <Ticket class="size-7" />
-                    </span>
-                    <div>
-                        <p
-                            class="font-heading text-2xl font-bold tracking-wide text-site-heading uppercase"
-                        >
-                            {{
-                                t(block.data.admission_label) || 'Admission fee'
-                            }}
-                            <span class="ml-2 text-site-accent">
-                                {{ block.data.currency }}
-                                {{ block.data.admission_price }}
-                            </span>
-                        </p>
-                        <p
-                            v-if="t(block.data.footnote)"
-                            class="mt-1 text-sm text-site-muted"
-                        >
-                            {{ t(block.data.footnote) }}
-                        </p>
-                    </div>
+                        {{ t(block.data.admission_label) || 'Admission fee' }}
+                        <span class="ml-2 text-site-primary tabular-nums">
+                            {{ block.data.currency }}
+                            {{ block.data.admission_price }}
+                        </span>
+                    </p>
+                    <p
+                        v-if="t(block.data.footnote)"
+                        :class="
+                            cn(
+                                'mt-1 max-w-2xl text-sm',
+                                inverted ? 'text-white/70' : 'text-site-muted',
+                            )
+                        "
+                    >
+                        {{ t(block.data.footnote) }}
+                    </p>
                 </div>
                 <SiteButton
                     v-if="block.data.cta_url && t(block.data.cta_label)"
@@ -171,7 +212,7 @@ const { t } = useTranslate();
             </div>
             <p
                 v-else-if="t(block.data.footnote)"
-                class="mt-8 text-center text-sm text-site-muted"
+                class="mt-8 text-sm text-site-muted"
             >
                 {{ t(block.data.footnote) }}
             </p>

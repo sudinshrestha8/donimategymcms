@@ -40,6 +40,13 @@ void createInertiaApp({
     },
 });
 
+if (
+    typeof window !== 'undefined' &&
+    !Object.hasOwn(HTMLElement.prototype, 'popover')
+) {
+    void import('@oddbird/popover-polyfill');
+}
+
 // This will set light / dark mode on page load...
 initializeTheme();
 

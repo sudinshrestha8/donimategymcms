@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SiteEyebrow from '@/components/site/SiteEyebrow.vue';
 import { useTranslate } from '@/composables/useTranslate';
 import { cn } from '@/lib/utils';
 import type { TranslatableValue } from '@/types/cms';
@@ -11,7 +12,7 @@ withDefaults(
         align?: 'left' | 'center';
         inverted?: boolean;
     }>(),
-    { align: 'center', inverted: false },
+    { align: 'left', inverted: false },
 );
 
 const { t } = useTranslate();
@@ -22,47 +23,39 @@ const { t } = useTranslate();
         v-reveal
         :class="
             cn(
-                'max-w-3xl',
-                align === 'center' ? 'mx-auto text-center' : 'text-left',
+                align === 'center'
+                    ? 'mx-auto max-w-3xl text-center'
+                    : 'grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end',
             )
         "
     >
-        <p
-            v-if="t(eyebrow)"
-            :class="
-                cn(
-                    'mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-[0.14em] uppercase',
-                    inverted
-                        ? 'border border-white/15 bg-white/5 text-white'
-                        : 'border border-site-primary/40 bg-site-primary/10 text-site-accent',
-                )
-            "
-        >
-            <span class="size-1.5 rounded-full bg-site-accent" />
-            {{ t(eyebrow) }}
-        </p>
-        <h2
-            v-if="t(title)"
-            :class="
-                cn(
-                    'font-heading text-4xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-5xl lg:text-6xl',
-                    inverted ? 'text-white' : 'text-site-heading',
-                )
-            "
-        >
-            {{ t(title) }}
-        </h2>
-        <span
-            v-if="t(title)"
-            :class="cn('mt-5 block h-1 w-16 rounded-full bg-site-primary', align === 'center' && 'mx-auto')"
-            aria-hidden="true"
-        />
+        <div :class="align === 'left' && 'lg:col-span-7'">
+            <SiteEyebrow
+                v-if="t(eyebrow)"
+                :inverted="inverted"
+                :centered="align === 'center'"
+            >
+                {{ t(eyebrow) }}
+            </SiteEyebrow>
+            <h2
+                v-if="t(title)"
+                :class="
+                    cn(
+                        'font-heading text-title font-extrabold text-balance uppercase',
+                        inverted ? 'text-white' : 'text-site-heading',
+                    )
+                "
+            >
+                {{ t(title) }}
+            </h2>
+        </div>
         <p
             v-if="t(subtitle)"
             :class="
                 cn(
-                    'mt-4 text-base leading-relaxed text-pretty md:text-lg',
-                    inverted ? 'text-white/75' : 'text-site-muted',
+                    'max-w-xl text-base/relaxed text-pretty md:text-lg/relaxed',
+                    inverted ? 'text-white/70' : 'text-site-muted',
+                    align === 'center' ? 'mx-auto mt-5' : 'lg:col-span-5',
                 )
             "
         >

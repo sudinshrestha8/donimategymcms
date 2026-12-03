@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import BrandArt from '@/components/site/BrandArt.vue';
+import SiteEyebrow from '@/components/site/SiteEyebrow.vue';
 import { useTranslate } from '@/composables/useTranslate';
 import type { RenderedBlock, TranslatableValue } from '@/types/cms';
 
@@ -21,44 +21,31 @@ const image = computed(() => mediaUrl(props.block.data.image));
 <template>
     <section
         :id="block.settings.anchor || undefined"
-        class="relative isolate overflow-hidden bg-site-soft py-20 text-site-ink md:py-32"
+        class="hatch relative isolate overflow-hidden border-b-4 border-site-primary bg-site-dark pt-20 pb-16 text-white md:pt-28 md:pb-20"
     >
-        <div class="absolute inset-0 -z-10">
+        <div v-if="image" class="absolute inset-0 -z-10">
             <img
-                v-if="image"
                 :src="image"
                 alt=""
                 class="h-full w-full object-cover"
+                fetchpriority="high"
             />
-            <BrandArt v-else />
             <div
-                class="absolute inset-0 bg-gradient-to-r from-site-bg/95 via-site-bg/70 to-site-bg/10"
+                class="absolute inset-0 bg-linear-to-r from-site-dark via-site-dark/85 to-site-dark/40"
             />
         </div>
         <div class="site-container">
-            <p
-                v-if="t(block.data.eyebrow)"
-                v-reveal
-                class="mb-5 inline-flex items-center gap-2 rounded-full border border-site-primary/25 bg-site-primary/10 px-3.5 py-1.5 text-xs font-semibold tracking-[0.18em] text-site-primary uppercase"
-            >
-                <span class="size-1.5 rounded-full bg-site-accent" />
+            <SiteEyebrow v-if="t(block.data.eyebrow)" inverted>
                 {{ t(block.data.eyebrow) }}
-            </p>
+            </SiteEyebrow>
             <h1
-                v-reveal="80"
-                class="max-w-4xl font-heading text-5xl leading-[0.95] font-extrabold tracking-tight text-balance text-site-heading uppercase md:text-7xl"
+                class="max-w-5xl font-heading text-page font-extrabold text-balance uppercase"
             >
                 {{ t(block.data.title) }}
             </h1>
-            <span
-                v-reveal="110"
-                class="mt-6 block h-1 w-24 rounded-full bg-site-primary"
-                aria-hidden="true"
-            />
             <p
                 v-if="t(block.data.subtitle)"
-                v-reveal="140"
-                class="mt-5 max-w-2xl text-lg text-site-muted"
+                class="mt-6 max-w-2xl text-lg/relaxed text-pretty text-white/75"
             >
                 {{ t(block.data.subtitle) }}
             </p>
