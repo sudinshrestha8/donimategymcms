@@ -18,10 +18,10 @@ withDefaults(
 const variants: Record<Variant, string> = {
     primary:
         'btn-shine bg-site-primary text-white shadow-lg shadow-site-primary/30 hover:bg-site-primary-dark hover:shadow-site-primary/50',
-    accent: 'btn-shine bg-site-primary text-white shadow-lg shadow-site-primary/35 hover:-translate-y-0.5 hover:bg-site-accent hover:shadow-site-accent/40',
+    accent: 'btn-shine bg-site-primary text-white shadow-lg shadow-site-primary/35 hover:-translate-y-0.5 hover:bg-site-primary-dark hover:shadow-site-primary/45',
     outline:
-        'border-2 border-white/25 bg-transparent text-site-heading hover:border-site-accent hover:bg-site-accent/10 hover:text-site-accent',
-    light: 'btn-shine bg-white text-black shadow-lg hover:bg-white/90',
+        'border-2 border-site-heading/20 bg-transparent text-site-heading hover:border-site-primary hover:bg-site-primary/5 hover:text-site-primary',
+    light: 'btn-shine bg-white text-site-heading shadow-lg hover:bg-white/90',
     'outline-light':
         'border-2 border-white/40 text-white hover:border-white hover:bg-white/10',
 };

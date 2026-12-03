@@ -55,7 +55,7 @@ const fontsHref = computed(() => {
 
 const favicon = computed(() => mediaUrl(site.value.favicon));
 const pageBackground = computed(
-    () => `html { background-color: ${theme.value.background}; color-scheme: dark; }`,
+    () => `html { background-color: ${theme.value.background}; color-scheme: light; }`,
 );
 </script>
 

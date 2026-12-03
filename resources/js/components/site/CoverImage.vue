@@ -26,7 +26,7 @@ const url = computed(() => mediaUrl(props.src));
         />
         <div
             v-else
-            class="flex h-full w-full items-center justify-center bg-linear-to-br from-site-primary-dark via-site-dark to-site-bg"
+            class="flex h-full w-full items-center justify-center bg-linear-to-br from-site-primary to-site-primary-dark"
         >
             <DynamicIcon
                 :name="icon || 'dumbbell'"

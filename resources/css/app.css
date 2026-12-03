@@ -81,27 +81,27 @@
     --radius-card: var(--site-radius);
     --radius-button: var(--site-button-radius);
 
-    --shadow-card: 0 6px 24px rgb(0 0 0 / 0.45);
+    --shadow-card: 0 4px 20px rgb(24 24 27 / 0.07);
     --shadow-card-hover: 0 14px 44px
         color-mix(in srgb, var(--site-primary) 28%, transparent);
 }
 
 :root {
-    /* DOMIN8 FIT CLUB: black and red. These are fallbacks; the CMS theme settings override them. */
+    /* DOMIN8 FIT CLUB: bright white, brand red and charcoal. These are fallbacks; the CMS theme settings override them. */
     --site-primary: #d50511;
     --site-primary-dark: #9e030c;
-    --site-accent: #ff3b47;
-    --site-secondary: #e5e5e5;
+    --site-accent: #e11d2a;
+    --site-secondary: #e4e4e7;
     --site-success: #f97316;
-    --site-teal: #9ca3af;
-    --site-text: #f2f2f2;
-    --site-text-muted: #a3a3a3;
-    --site-bg-soft: #111111;
-    --site-border: #2a2a2a;
-    --site-dark: #050505;
-    --site-bg: #0a0a0a;
-    --site-surface: #151515;
-    --site-heading: #ffffff;
+    --site-teal: #71717a;
+    --site-text: #3f3f46;
+    --site-text-muted: #71717a;
+    --site-bg-soft: #f5f5f6;
+    --site-border: #e4e4e7;
+    --site-dark: #1f1f23;
+    --site-bg: #ffffff;
+    --site-surface: #ffffff;
+    --site-heading: #18181b;
     --site-font-heading:
         'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
     --site-font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;

@@ -102,7 +102,7 @@ const instagramHandle = computed(() => {
                                 v-for="phone in site.phones"
                                 :key="phone.number"
                                 :href="`tel:${phone.number.replace(/[^\d+]/g, '')}`"
-                                class="block text-lg font-semibold text-white/85 transition hover:text-site-accent"
+                                class="block text-lg font-semibold text-site-ink transition hover:text-site-accent"
                             >
                                 {{ phone.number }}
                             </a>
@@ -201,7 +201,7 @@ const instagramHandle = computed(() => {
                             <p
                                 v-for="(item, index) in site.addresses"
                                 :key="index"
-                                class="text-white/85"
+                                class="text-site-ink"
                             >
                                 {{ t(item.address) }}
                             </p>
@@ -228,7 +228,7 @@ const instagramHandle = computed(() => {
                                 v-for="email in site.emails"
                                 :key="email.address"
                                 :href="`mailto:${email.address}`"
-                                class="block break-all text-white/85 transition hover:text-site-accent"
+                                class="block break-all text-site-ink transition hover:text-site-accent"
                             >
                                 {{ email.address }}
                             </a>
@@ -251,7 +251,7 @@ const instagramHandle = computed(() => {
                             >
                                 Opening hours
                             </p>
-                            <p class="whitespace-pre-line text-white/85">
+                            <p class="whitespace-pre-line text-site-ink">
                                 {{ t(site.working_hours) }}
                             </p>
                         </div>
@@ -285,7 +285,7 @@ const instagramHandle = computed(() => {
                     <iframe
                         :src="mapSrc"
                         :title="`Map: ${t(site.company_name)}`"
-                        class="block h-96 w-full [filter:invert(92%)_hue-rotate(180deg)_contrast(0.9)_saturate(0.7)] lg:h-full lg:min-h-[32rem]"
+                        class="block h-96 w-full lg:h-full lg:min-h-[32rem]"
                         loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade"
                         allowfullscreen

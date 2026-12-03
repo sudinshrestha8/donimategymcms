@@ -32,7 +32,7 @@ const visible = computed(
                 aria-hidden="true"
             />
             <span
-                class="relative flex size-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg shadow-black/50 transition-transform duration-300 group-hover:scale-110"
+                class="relative flex size-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg shadow-black/25 transition-transform duration-300 group-hover:scale-110"
             >
                 <SocialIcon platform="whatsapp" class="size-7" />
             </span>

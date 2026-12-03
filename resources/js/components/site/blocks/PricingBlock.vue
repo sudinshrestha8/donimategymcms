@@ -62,7 +62,7 @@ const { t } = useTranslate();
                         cn(
                             'group relative flex flex-col overflow-hidden rounded-card border bg-site-surface p-7 text-site-ink shadow-card transition duration-300 hover:-translate-y-1.5 hover:shadow-card-hover',
                             group.featured
-                                ? 'border-site-primary bg-linear-to-b from-site-primary/20 via-site-surface to-site-surface shadow-card-hover'
+                                ? 'border-site-primary bg-linear-to-b from-site-primary/10 via-site-surface to-site-surface shadow-card-hover'
                                 : 'border-site-border/80 hover:border-site-primary/60',
                         )
                     "
@@ -108,7 +108,7 @@ const { t } = useTranslate();
                             :key="planIndex"
                             class="flex items-baseline justify-between gap-4 py-3.5"
                         >
-                            <span class="text-sm font-medium text-white/80">
+                            <span class="text-sm font-medium text-site-ink">
                                 {{ t(plan.duration) }}
                             </span>
                             <span class="text-right whitespace-nowrap">
@@ -131,7 +131,7 @@ const { t } = useTranslate();
             <div
                 v-if="block.data.admission_price"
                 v-reveal="120"
-                class="relative mt-8 flex flex-col items-start justify-between gap-6 overflow-hidden rounded-card border border-site-primary/40 bg-linear-to-r from-site-primary/20 via-site-surface to-site-surface p-7 md:flex-row md:items-center md:p-8"
+                class="relative mt-8 flex flex-col items-start justify-between gap-6 overflow-hidden rounded-card border border-site-primary/40 bg-linear-to-r from-site-primary/10 via-site-surface to-site-surface p-7 md:flex-row md:items-center md:p-8"
             >
                 <div class="flex items-center gap-5">
                     <span

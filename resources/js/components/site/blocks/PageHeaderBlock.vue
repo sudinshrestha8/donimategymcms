@@ -21,7 +21,7 @@ const image = computed(() => mediaUrl(props.block.data.image));
 <template>
     <section
         :id="block.settings.anchor || undefined"
-        class="relative isolate overflow-hidden bg-site-dark py-20 text-white md:py-32"
+        class="relative isolate overflow-hidden bg-site-soft py-20 text-site-ink md:py-32"
     >
         <div class="absolute inset-0 -z-10">
             <img
@@ -32,14 +32,14 @@ const image = computed(() => mediaUrl(props.block.data.image));
             />
             <BrandArt v-else />
             <div
-                class="absolute inset-0 bg-gradient-to-r from-site-dark/95 via-site-dark/70 to-site-dark/20"
+                class="absolute inset-0 bg-gradient-to-r from-site-bg/95 via-site-bg/70 to-site-bg/10"
             />
         </div>
         <div class="site-container">
             <p
                 v-if="t(block.data.eyebrow)"
                 v-reveal
-                class="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold tracking-[0.18em] uppercase"
+                class="mb-5 inline-flex items-center gap-2 rounded-full border border-site-primary/25 bg-site-primary/10 px-3.5 py-1.5 text-xs font-semibold tracking-[0.18em] text-site-primary uppercase"
             >
                 <span class="size-1.5 rounded-full bg-site-accent" />
                 {{ t(block.data.eyebrow) }}
@@ -58,7 +58,7 @@ const image = computed(() => mediaUrl(props.block.data.image));
             <p
                 v-if="t(block.data.subtitle)"
                 v-reveal="140"
-                class="mt-5 max-w-2xl text-lg text-white/80"
+                class="mt-5 max-w-2xl text-lg text-site-muted"
             >
                 {{ t(block.data.subtitle) }}
             </p>

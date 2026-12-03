@@ -19,7 +19,7 @@ const socials = computed(() =>
 </script>
 
 <template>
-    <div class="border-b border-white/5 bg-site-dark text-xs text-white/80">
+    <div class="bg-site-primary text-xs text-white/90">
         <div
             class="site-container flex h-10 items-center justify-between gap-4"
         >
@@ -29,7 +29,7 @@ const socials = computed(() =>
                     :href="`tel:${primaryPhone.replace(/[^\d+]/g, '')}`"
                     class="flex items-center gap-1.5 font-semibold transition hover:text-white"
                 >
-                    <Phone class="size-3.5 text-site-accent" />
+                    <Phone class="size-3.5 text-white" />
                     {{ primaryPhone }}
                 </a>
                 <a
@@ -37,14 +37,14 @@ const socials = computed(() =>
                     :href="`mailto:${primaryEmail}`"
                     class="hidden items-center gap-1.5 truncate transition hover:text-white sm:flex"
                 >
-                    <Mail class="size-3.5 shrink-0 text-site-accent" />
+                    <Mail class="size-3.5 shrink-0 text-white" />
                     <span class="truncate">{{ primaryEmail }}</span>
                 </a>
                 <span
                     v-if="primaryAddress"
                     class="hidden items-center gap-1.5 md:flex"
                 >
-                    <MapPin class="size-3.5 text-site-accent" />
+                    <MapPin class="size-3.5 text-white" />
                     {{ primaryAddress }}
                 </span>
             </div>
@@ -62,7 +62,7 @@ const socials = computed(() =>
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="WhatsApp"
-                        class="transition hover:text-site-accent"
+                        class="transition hover:opacity-70"
                     >
                         <SocialIcon platform="whatsapp" class="size-3.5" />
                     </a>
@@ -73,7 +73,7 @@ const socials = computed(() =>
                         target="_blank"
                         rel="noopener noreferrer"
                         :aria-label="social.platform"
-                        class="transition hover:text-site-accent"
+                        class="transition hover:opacity-70"
                     >
                         <SocialIcon
                             :platform="social.platform"

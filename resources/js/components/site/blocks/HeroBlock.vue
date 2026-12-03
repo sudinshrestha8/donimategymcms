@@ -60,7 +60,7 @@ const phoneHref = computed(() =>
         :id="block.settings.anchor || undefined"
         :class="
             cn(
-                'relative isolate overflow-hidden bg-site-bg text-white',
+                'relative isolate overflow-hidden bg-site-bg text-site-ink',
                 block.settings.hide_on_mobile && 'hidden md:block',
             )
         "
@@ -117,7 +117,7 @@ const phoneHref = computed(() =>
                 <p
                     v-if="t(data.eyebrow)"
                     v-reveal
-                    class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold tracking-[0.18em] uppercase backdrop-blur"
+                    class="mb-6 inline-flex items-center gap-2 rounded-full border border-site-primary/25 bg-site-primary/10 px-4 py-1.5 text-xs font-semibold tracking-[0.18em] text-site-primary uppercase"
                 >
                     <span class="relative flex size-2">
                         <span
@@ -168,7 +168,7 @@ const phoneHref = computed(() =>
                     v-reveal="200"
                     :class="
                         cn(
-                            'mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-white/75',
+                            'mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-site-muted',
                             centered && 'mx-auto',
                         )
                     "
@@ -200,7 +200,7 @@ const phoneHref = computed(() =>
                             t(data.secondary_cta_label)
                         "
                         :href="data.secondary_cta_url"
-                        variant="outline-light"
+                        variant="outline"
                         size="lg"
                     >
                         {{ t(data.secondary_cta_label) }}
@@ -213,7 +213,7 @@ const phoneHref = computed(() =>
                     :href="phoneHref"
                     :class="
                         cn(
-                            'group mt-7 inline-flex items-center gap-3 text-white/80 transition hover:text-white',
+                            'group mt-7 inline-flex items-center gap-3 text-site-ink transition hover:text-site-primary',
                             centered && 'justify-center',
                         )
                     "
@@ -225,7 +225,7 @@ const phoneHref = computed(() =>
                     </span>
                     <span class="text-left">
                         <span
-                            class="block text-xs tracking-[0.2em] text-white/50 uppercase"
+                            class="block text-xs tracking-[0.2em] text-site-muted uppercase"
                         >
                             Call us
                         </span>
@@ -251,7 +251,7 @@ const phoneHref = computed(() =>
                         v-for="(item, index) in data.highlights"
                         :key="index"
                         v-reveal="320 + index * 80"
-                        class="flex items-start gap-3 rounded-card border border-white/10 bg-site-surface/70 p-4 backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-site-primary/50"
+                        class="flex items-start gap-3 rounded-card border border-site-border bg-site-surface p-4 shadow-card transition duration-300 hover:-translate-y-1 hover:border-site-primary/50"
                     >
                         <span
                             class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-site-primary/15 text-site-accent"
@@ -281,13 +281,13 @@ const phoneHref = computed(() =>
                 class="relative hidden items-center justify-center lg:col-span-5 lg:flex"
             >
                 <div
-                    class="absolute size-[26rem] rounded-full bg-site-primary/25 blur-3xl"
+                    class="absolute size-[26rem] rounded-full bg-site-primary/15 blur-3xl"
                     aria-hidden="true"
                 />
                 <img
                     :src="logo ?? undefined"
                     :alt="t(site.company_name)"
-                    class="animate-float relative size-80 rounded-full object-contain shadow-2xl ring-1 shadow-site-primary/30 ring-white/10 xl:size-96"
+                    class="animate-float relative size-80 rounded-full object-contain shadow-2xl ring-1 shadow-site-primary/25 ring-site-border xl:size-96"
                 />
             </div>
         </div>

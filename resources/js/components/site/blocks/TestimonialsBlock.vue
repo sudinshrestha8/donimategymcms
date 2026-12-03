@@ -79,7 +79,7 @@ function initials(name: string): string {
                         />
                     </div>
                     <blockquote
-                        class="relative mt-5 flex-1 text-base leading-relaxed text-white/85"
+                        class="relative mt-5 flex-1 text-base leading-relaxed text-site-ink"
                     >
                         “{{ t(review.quote) }}”
                     </blockquote>

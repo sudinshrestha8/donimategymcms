@@ -42,7 +42,7 @@ const showName = computed(() => site.value.show_logo_name || !logo.value);
         />
         <span v-if="showName" class="flex flex-col leading-tight">
             <span
-                class="font-heading text-xl font-bold tracking-wide text-white uppercase"
+                class="font-heading text-xl font-bold tracking-wide text-site-heading uppercase"
             >
                 {{ t(site.company_name) }}
             </span>
