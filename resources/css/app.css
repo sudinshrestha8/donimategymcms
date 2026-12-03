@@ -71,6 +71,9 @@
     --color-site-soft: var(--site-bg-soft);
     --color-site-border: var(--site-border);
     --color-site-dark: var(--site-dark);
+    --color-site-bg: var(--site-bg);
+    --color-site-surface: var(--site-surface);
+    --color-site-heading: var(--site-heading);
 
     --font-heading: var(--site-font-heading);
     --font-body: var(--site-font-body);
@@ -78,25 +81,29 @@
     --radius-card: var(--site-radius);
     --radius-button: var(--site-button-radius);
 
-    --shadow-card: 0 6px 24px
-        color-mix(in srgb, var(--site-primary-dark) 10%, transparent);
-    --shadow-card-hover: 0 14px 40px
-        color-mix(in srgb, var(--site-primary-dark) 16%, transparent);
+    --shadow-card: 0 6px 24px rgb(0 0 0 / 0.45);
+    --shadow-card-hover: 0 14px 44px
+        color-mix(in srgb, var(--site-primary) 28%, transparent);
 }
 
 :root {
-    --site-primary: #1f4e9e;
-    --site-primary-dark: #12306b;
-    --site-accent: #f58220;
-    --site-secondary: #6b3fa0;
-    --site-success: #2e9e4f;
-    --site-teal: #1496a6;
-    --site-text: #1a2233;
-    --site-text-muted: #5b6577;
-    --site-bg-soft: #f3f7fc;
-    --site-border: #dde5f0;
-    --site-dark: #0b1b3f;
-    --site-font-heading: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    /* DOMIN8 FIT CLUB: black and red. These are fallbacks; the CMS theme settings override them. */
+    --site-primary: #d50511;
+    --site-primary-dark: #9e030c;
+    --site-accent: #ff3b47;
+    --site-secondary: #e5e5e5;
+    --site-success: #f97316;
+    --site-teal: #9ca3af;
+    --site-text: #f2f2f2;
+    --site-text-muted: #a3a3a3;
+    --site-bg-soft: #111111;
+    --site-border: #2a2a2a;
+    --site-dark: #050505;
+    --site-bg: #0a0a0a;
+    --site-surface: #151515;
+    --site-heading: #ffffff;
+    --site-font-heading:
+        'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
     --site-font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
     --site-radius: 16px;
     --site-button-radius: 12px;
@@ -109,7 +116,7 @@
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
+    --primary: oklch(0.53 0.215 27.5);
     --primary-foreground: oklch(0.985 0 0);
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
@@ -121,7 +128,7 @@
     --destructive-foreground: oklch(0.577 0.245 27.325);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
+    --ring: oklch(0.53 0.215 27.5 / 0.5);
     --chart-1: oklch(0.646 0.222 41.116);
     --chart-2: oklch(0.6 0.118 184.704);
     --chart-3: oklch(0.398 0.07 227.392);
@@ -130,7 +137,7 @@
     --radius: 0.625rem;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary: oklch(0.53 0.215 27.5);
     --sidebar-primary-foreground: oklch(0.985 0 0);
     --sidebar-accent: oklch(0.97 0 0);
     --sidebar-accent-foreground: oklch(0.205 0 0);
@@ -145,8 +152,8 @@
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.145 0 0);
     --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
+    --primary: oklch(0.6 0.23 27.5);
+    --primary-foreground: oklch(0.985 0 0);
     --secondary: oklch(0.269 0 0);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: oklch(0.269 0 0);
@@ -157,7 +164,7 @@
     --destructive-foreground: oklch(0.637 0.237 25.331);
     --border: oklch(0.269 0 0);
     --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
+    --ring: oklch(0.6 0.23 27.5 / 0.6);
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);
@@ -165,7 +172,7 @@
     --chart-5: oklch(0.645 0.246 16.439);
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.6 0.23 27.5);
     --sidebar-primary-foreground: oklch(0.985 0 0);
     --sidebar-accent: oklch(0.269 0 0);
     --sidebar-accent-foreground: oklch(0.985 0 0);
@@ -256,5 +263,102 @@
 @media (prefers-reduced-motion: reduce) {
     .animate-marquee {
         animation: none;
+    }
+}
+
+@keyframes site-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes site-pulse-ring {
+    0% {
+        transform: scale(1);
+        opacity: 0.55;
+    }
+
+    100% {
+        transform: scale(1.7);
+        opacity: 0;
+    }
+}
+
+@keyframes site-slide-up {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes site-shine {
+    from {
+        transform: translateX(-120%) skewX(-20deg);
+    }
+
+    to {
+        transform: translateX(320%) skewX(-20deg);
+    }
+}
+
+.animate-float {
+    animation: site-float 6s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+    animation: site-pulse-ring 2s ease-out infinite;
+}
+
+.animate-slide-up {
+    animation: site-slide-up 0.7s ease both;
+}
+
+/* A diagonal light sweep used on solid buttons. */
+.btn-shine {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-shine::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgb(255 255 255 / 0.28),
+        transparent
+    );
+    transform: translateX(-120%) skewX(-20deg);
+    pointer-events: none;
+}
+
+.btn-shine:hover::after {
+    animation: site-shine 0.8s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-float,
+    .animate-pulse-ring,
+    .animate-slide-up,
+    .btn-shine:hover::after {
+        animation: none;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
     }
 }

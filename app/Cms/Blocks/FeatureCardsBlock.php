@@ -18,7 +18,7 @@ class FeatureCardsBlock extends Block
 
     public function description(): string
     {
-        return 'Coloured icon cards with bullet points, e.g. the company sectors.';
+        return 'Coloured icon cards with bullet points, e.g. the gym services.';
     }
 
     public function icon(): string
@@ -51,11 +51,11 @@ class FeatureCardsBlock extends Block
     public static function accentOptions(): array
     {
         return [
-            'primary' => 'Primary blue',
-            'accent' => 'Accent orange',
-            'secondary' => 'Purple',
-            'success' => 'Green',
-            'teal' => 'Teal',
+            'primary' => 'Brand red',
+            'accent' => 'Bright red',
+            'secondary' => 'White',
+            'success' => 'Orange',
+            'teal' => 'Steel grey',
         ];
     }
 }

@@ -47,7 +47,7 @@ onBeforeUnmount(removeListener);
     <header
         :class="
             cn(
-                'z-40 border-b border-site-border/70 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85',
+                'z-40 border-b border-site-border/70 bg-site-bg/90 backdrop-blur supports-[backdrop-filter]:bg-site-bg/75',
                 theme.sticky_header && 'sticky top-0',
             )
         "
@@ -70,9 +70,9 @@ onBeforeUnmount(removeListener);
                         :href="item.url || '#'"
                         :class="
                             cn(
-                                'rounded-lg px-3 py-2 text-[0.92rem] font-medium transition-colors hover:text-site-primary',
+                                'rounded-lg px-3 py-2 font-heading text-[1.05rem] font-semibold tracking-wider uppercase transition-colors hover:text-site-accent',
                                 isActive(item)
-                                    ? 'text-site-primary'
+                                    ? 'text-site-accent'
                                     : 'text-site-ink/80',
                             )
                         "
@@ -84,9 +84,9 @@ onBeforeUnmount(removeListener);
                             type="button"
                             :class="
                                 cn(
-                                    'flex items-center gap-1 rounded-lg px-3 py-2 text-[0.92rem] font-medium transition-colors hover:text-site-primary',
+                                    'flex items-center gap-1 rounded-lg px-3 py-2 font-heading text-[1.05rem] font-semibold tracking-wider uppercase transition-colors hover:text-site-accent',
                                     isActive(item)
-                                        ? 'text-site-primary'
+                                        ? 'text-site-accent'
                                         : 'text-site-ink/80',
                                 )
                             "
@@ -101,7 +101,7 @@ onBeforeUnmount(removeListener);
                             class="invisible absolute top-full left-1/2 w-72 -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
                         >
                             <div
-                                class="rounded-card border border-site-border bg-white p-2 shadow-card-hover"
+                                class="rounded-card border border-site-border bg-site-surface p-2 shadow-card-hover"
                             >
                                 <SmartLink
                                     v-for="child in item.children"
@@ -153,7 +153,7 @@ onBeforeUnmount(removeListener);
         <div
             v-show="mobileOpen"
             id="mobile-menu"
-            class="max-h-[calc(100vh-5rem)] overflow-y-auto border-t border-site-border bg-white lg:hidden"
+            class="max-h-[calc(100vh-5rem)] overflow-y-auto border-t border-site-border bg-site-bg lg:hidden"
         >
             <nav class="site-container flex flex-col py-4" aria-label="Mobile">
                 <div
@@ -164,7 +164,7 @@ onBeforeUnmount(removeListener);
                     <SmartLink
                         v-if="!item.children?.length"
                         :href="item.url || '#'"
-                        class="block py-3 font-medium text-site-ink"
+                        class="block py-3 font-heading text-lg font-semibold tracking-wider text-site-ink uppercase"
                         @click="mobileOpen = false"
                     >
                         {{ t(item.label) }}
@@ -172,7 +172,7 @@ onBeforeUnmount(removeListener);
                     <template v-else>
                         <button
                             type="button"
-                            class="flex w-full items-center justify-between py-3 font-medium text-site-ink"
+                            class="flex w-full items-center justify-between py-3 font-heading text-lg font-semibold tracking-wider text-site-ink uppercase"
                             :aria-expanded="openSubmenu === index"
                             @click="toggleSubmenu(index)"
                         >

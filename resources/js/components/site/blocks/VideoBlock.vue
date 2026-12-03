@@ -39,7 +39,7 @@ const { t } = useTranslate();
                 <article
                     v-for="(video, index) in block.resolved.videos"
                     :key="index"
-                    class="overflow-hidden rounded-card border border-site-border/80 bg-white text-site-ink shadow-card"
+                    class="overflow-hidden rounded-card border border-site-border/80 bg-site-surface text-site-ink shadow-card"
                 >
                     <iframe
                         :src="video.embed_url"
@@ -51,7 +51,7 @@ const { t } = useTranslate();
                         allowfullscreen
                     />
                     <div class="p-6">
-                        <h3 class="font-heading text-lg leading-snug font-bold">
+                        <h3 class="font-heading text-xl leading-snug font-bold tracking-wide uppercase">
                             {{ t(video.title) }}
                         </h3>
                         <p

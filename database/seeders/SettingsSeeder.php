@@ -7,10 +7,19 @@ use App\Cms\SettingsRegistry;
 use Illuminate\Database\Seeder;
 
 /**
- * Seeds the global site, theme, navigation and footer settings from the company profile.
+ * Seeds the global site, theme, navigation and footer settings for DOMIN8 FIT CLUB.
+ *
+ * Details that were not in the requirements document (street address, e-mail, opening hours,
+ * the exact Instagram handle) are intentionally left for the club to fill in from
+ * Admin > Settings > Club info.
  */
 class SettingsSeeder extends Seeder
 {
+    public const string PHONE = '9861059492';
+
+    /** Click-to-chat number: Nepal country code + the club mobile number. */
+    public const string WHATSAPP = '9779861059492';
+
     public function run(SettingsRegistry $settings): void
     {
         foreach ($this->groups() as $key => $values) {
@@ -26,78 +35,72 @@ class SettingsSeeder extends Seeder
     {
         return [
             'site' => [
-                'company_name' => ['en' => 'Asian Himalaya I.T. Village'],
-                'short_name' => 'AHITV',
-                'tagline' => ['en' => 'Technology | Innovation | Growth'],
-                'description' => ['en' => 'Planning, research, media, I.T. technology, hardware support, software development and trainings for government, donor-funded and private clients across Nepal since 2020.'],
+                'company_name' => ['en' => 'DOMIN8 FIT CLUB'],
+                'short_name' => 'DOMIN8',
+                'tagline' => ['en' => 'Build your strongest self'],
+                'description' => ['en' => 'DOMIN8 FIT CLUB is a premium, modern fitness club for strength training and cardio, with showers, free Wi-Fi, free parking, free drinking water and a general trainer on the floor.'],
                 'logo' => MediaSeeder::COMPANY_LOGO,
                 'logo_light' => null,
-                'favicon' => MediaSeeder::COMPANY_LOGO,
-                'registration_no' => '2412726/077/078',
-                'vat_no' => '609804834',
-                'registration_date' => '22 Sept 2020',
+                'favicon' => MediaSeeder::LOGO_MARK,
+                'show_logo_name' => false,
+                'registration_no' => '',
+                'vat_no' => '',
+                'registration_date' => '',
                 'phones' => [
-                    ['label' => ['en' => 'Office'], 'number' => '01-5916981'],
-                    ['label' => ['en' => 'Mobile'], 'number' => '9851247261'],
-                    ['label' => ['en' => 'Mobile'], 'number' => '9851247262'],
+                    ['label' => ['en' => 'Call / WhatsApp'], 'number' => self::PHONE],
                 ],
-                'emails' => [
-                    ['label' => ['en' => 'General'], 'address' => 'it.village.asian.himalaya@gmail.com'],
-                    ['label' => ['en' => 'Trainings'], 'address' => 'training.it.asian.hitvillage@gmail.com'],
-                ],
-                'addresses' => [
-                    ['label' => ['en' => 'Head office'], 'address' => ['en' => 'Babarmahal, Kathmandu, Nepal']],
-                ],
-                'map_url' => 'https://maps.google.com/?q=Babarmahal,+Kathmandu',
+                'emails' => [],
+                'addresses' => [],
+                'map_url' => 'https://maps.google.com/?q=DOMIN8+Fit+Club',
+                'whatsapp_number' => self::WHATSAPP,
+                'whatsapp_message' => ['en' => 'Hi DOMIN8 FIT CLUB, I would like to know more about memberships.'],
+                'show_whatsapp_button' => true,
                 'working_hours' => ['en' => ''],
-                'socials' => [],
+                'socials' => [
+                    // Placeholder handle: confirm the real Instagram page in Settings > Club info.
+                    ['platform' => 'instagram', 'url' => 'https://www.instagram.com/domin8fitclub'],
+                ],
                 'show_topbar' => true,
-                'topbar_text' => ['en' => 'Admissions open: Digital Marketing & AI online trainings'],
-                'seo_title' => ['en' => 'Asian Himalaya I.T. Village | IT Consulting, Software & Trainings in Nepal'],
-                'seo_description' => ['en' => 'Asian Himalaya I.T. Village (P.) Ltd. delivers web portals, MIS, mobile apps, research, documentaries and capacity development trainings for government and private clients in Nepal.'],
+                'topbar_text' => ['en' => 'Build your strongest self'],
+                'seo_title' => ['en' => 'DOMIN8 FIT CLUB | Premium Gym & Fitness Club'],
+                'seo_description' => ['en' => 'Join DOMIN8 FIT CLUB for strength training, cardio, showers, free Wi-Fi, free parking and a general trainer. Daily pass from NPR 400. Call 9861059492.'],
             ],
             'theme' => [],
             'navigation' => [
                 'items' => [
                     ['label' => ['en' => 'Home'], 'url' => '/', 'children' => []],
                     ['label' => ['en' => 'About'], 'url' => '/about', 'children' => []],
-                    ['label' => ['en' => 'Services'], 'url' => '/services', 'children' => []],
-                    ['label' => ['en' => 'Projects'], 'url' => '/projects', 'children' => []],
-                    ['label' => ['en' => 'Trainings'], 'url' => '/trainings', 'children' => []],
-                    ['label' => ['en' => 'Our Brands'], 'url' => null, 'children' => [
-                        ['label' => ['en' => 'Asian Himalaya Digital University'], 'url' => '/ahdu', 'description' => ['en' => 'Short-term trainings and IT education']],
-                        ['label' => ['en' => 'Asian Himalayan Coding School'], 'url' => '/coding-school', 'description' => ['en' => 'Fun coding and programming for children']],
-                        ['label' => ['en' => 'Asian Himalaya Digi'], 'url' => '/digi', 'description' => ['en' => 'Design, marketing, video and documentary']],
-                    ]],
-                    ['label' => ['en' => 'News'], 'url' => '/news', 'children' => []],
+                    ['label' => ['en' => 'Facilities'], 'url' => '/facilities', 'children' => []],
+                    ['label' => ['en' => 'Membership'], 'url' => '/membership', 'children' => []],
+                    ['label' => ['en' => 'Gallery'], 'url' => '/gallery', 'children' => []],
+                    ['label' => ['en' => 'Reviews'], 'url' => '/#reviews', 'children' => []],
                     ['label' => ['en' => 'Contact'], 'url' => '/contact', 'children' => []],
                 ],
-                'cta_label' => ['en' => 'Get a Quote'],
-                'cta_url' => '/contact',
+                'cta_label' => ['en' => 'Join Now'],
+                'cta_url' => '/membership',
             ],
             'footer' => [
-                'about' => ['en' => 'Asian Himalaya I.T. Village (P.) Ltd. brings together multidisciplinary professionals to deliver quality I.T. services, from conceptual planning to design, implementation and operation.'],
+                'about' => ['en' => 'DOMIN8 FIT CLUB is a premium, modern fitness club built for people who want to build their strongest selves.'],
                 'columns' => [
-                    ['title' => ['en' => 'Company'], 'links' => [
+                    ['title' => ['en' => 'Explore'], 'links' => [
+                        ['label' => ['en' => 'Home'], 'url' => '/'],
                         ['label' => ['en' => 'About us'], 'url' => '/about'],
-                        ['label' => ['en' => 'Services'], 'url' => '/services'],
-                        ['label' => ['en' => 'Projects'], 'url' => '/projects'],
-                        ['label' => ['en' => 'News'], 'url' => '/news'],
+                        ['label' => ['en' => 'Facilities'], 'url' => '/facilities'],
+                        ['label' => ['en' => 'Membership plans'], 'url' => '/membership'],
+                        ['label' => ['en' => 'Gallery'], 'url' => '/gallery'],
+                        ['label' => ['en' => 'Contact us'], 'url' => '/contact'],
                     ]],
-                    ['title' => ['en' => 'Our Brands'], 'links' => [
-                        ['label' => ['en' => 'Digital University (AHDU)'], 'url' => '/ahdu'],
-                        ['label' => ['en' => 'Coding School (AHCS)'], 'url' => '/coding-school'],
-                        ['label' => ['en' => 'AH-Digi'], 'url' => '/digi'],
-                        ['label' => ['en' => 'Trainings'], 'url' => '/trainings'],
+                    ['title' => ['en' => 'Memberships'], 'links' => [
+                        ['label' => ['en' => 'Daily pass'], 'url' => '/membership'],
+                        ['label' => ['en' => 'Gym + Cardio'], 'url' => '/membership'],
+                        ['label' => ['en' => 'Gym only'], 'url' => '/membership'],
+                        ['label' => ['en' => 'Locker'], 'url' => '/membership'],
                     ]],
                 ],
-                'contact_title' => ['en' => 'Get in touch'],
-                'show_brands' => true,
-                'copyright' => ['en' => '© {year} Asian Himalaya I.T. Village (P.) Ltd. All rights reserved.'],
-                'legal_text' => ['en' => 'Company Reg. No. 2412726/077/078 · VAT No. 609804834'],
-                'legal_links' => [
-                    ['label' => ['en' => 'Contact'], 'url' => '/contact'],
-                ],
+                'contact_title' => ['en' => 'Visit & contact'],
+                'copyright' => ['en' => '© {year} DOMIN8 FIT CLUB. All rights reserved.'],
+                'legal_text' => ['en' => 'Build your strongest self.'],
+                'legal_links' => [],
             ],
         ];
     }

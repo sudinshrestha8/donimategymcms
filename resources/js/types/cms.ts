@@ -115,6 +115,10 @@ export type SiteSettings = {
     registration_no: string | null;
     vat_no: string | null;
     registration_date: string | null;
+    show_logo_name: boolean;
+    whatsapp_number: string | null;
+    whatsapp_message: TranslatableValue;
+    show_whatsapp_button: boolean;
     phones: { label: TranslatableValue; number: string }[];
     emails: { label: TranslatableValue; address: string }[];
     addresses: { label: TranslatableValue; address: TranslatableValue }[];
@@ -139,6 +143,9 @@ export type ThemeSettings = {
     background_soft: string;
     border: string;
     dark: string;
+    background: string;
+    surface: string;
+    heading: string;
     heading_font: string;
     body_font: string;
     radius: 'sm' | 'md' | 'lg';
@@ -156,22 +163,9 @@ export type FooterSettings = {
     about: TranslatableValue;
     columns: { title: TranslatableValue; links: LinkItem[] }[];
     contact_title: TranslatableValue;
-    show_brands: boolean;
     copyright: TranslatableValue;
     legal_text: TranslatableValue;
     legal_links: LinkItem[];
-};
-
-export type BrandSummary = {
-    id: number;
-    name: TranslatableValue;
-    short_name: string;
-    tagline?: TranslatableValue;
-    description?: TranslatableValue;
-    logo: string | null;
-    icon: string | null;
-    accent_color: string | null;
-    url: string | null;
 };
 
 export type SitePageProps = {
@@ -179,7 +173,6 @@ export type SitePageProps = {
     theme: ThemeSettings;
     navigation: NavigationSettings;
     footer: FooterSettings;
-    brands: BrandSummary[];
 };
 
 export type Paginated<T> = {
@@ -214,3 +207,4 @@ export type ResourceSummary = {
     singularLabel: string;
     icon: string;
 };
+

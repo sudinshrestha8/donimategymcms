@@ -52,7 +52,7 @@ const { t } = useTranslate();
                     v-for="(card, index) in block.data.cards"
                     :key="index"
                     v-reveal="index * 90"
-                    class="group relative flex flex-col overflow-hidden rounded-card border border-site-border/80 bg-white p-7 text-site-ink shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+                    class="group relative flex flex-col overflow-hidden rounded-card border border-site-border/80 bg-site-surface p-7 text-site-ink shadow-card transition duration-300 hover:-translate-y-1 hover:border-site-primary/60 hover:shadow-card-hover"
                 >
                     <span
                         :class="
@@ -73,7 +73,7 @@ const { t } = useTranslate();
                     >
                         <DynamicIcon :name="card.icon" class="size-7" />
                     </span>
-                    <h3 class="mt-6 font-heading text-xl font-bold">
+                    <h3 class="mt-6 font-heading text-2xl font-bold tracking-wide uppercase">
                         {{ t(card.title) }}
                     </h3>
                     <p

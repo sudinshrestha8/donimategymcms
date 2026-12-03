@@ -55,7 +55,7 @@ function renderText(node: RichTextNode): VNodeChild {
                     'font-medium underline decoration-1 underline-offset-4 transition-colors',
                     props.inverted
                         ? 'text-white hover:text-white/80'
-                        : 'text-site-primary hover:text-site-primary-dark',
+                        : 'text-site-accent hover:text-site-heading',
                 ),
             },
             () => label,

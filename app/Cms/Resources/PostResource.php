@@ -21,7 +21,7 @@ class PostResource extends Resource
 
     public function label(): string
     {
-        return 'News & updates';
+        return 'News & offers';
     }
 
     public function singularLabel(): string

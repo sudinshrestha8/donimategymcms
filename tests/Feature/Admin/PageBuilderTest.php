@@ -3,7 +3,6 @@
 use App\Enums\PublishStatus;
 use App\Models\Page;
 use App\Models\User;
-use Database\Seeders\HomeMediaSectionsSeeder;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -192,23 +191,6 @@ test('pages reject unsupported video links', function (string $url) {
     'missing video ID' => 'https://www.youtube.com/watch',
     'non-HTTPS link' => 'http://youtu.be/7cjVj1ZyzyE',
 ]);
-
-test('the home media seeder adds missing sections once and preserves edited sections', function () {
-    $home = Page::factory()->home()->withBlocks([
-        ['type' => 'hero', 'data' => ['headline' => ['en' => 'Existing headline']]],
-        ['type' => 'gallery', 'data' => ['title' => ['en' => 'Our photo collection']]],
-        ['type' => 'cta_banner', 'data' => ['title' => ['en' => 'Get in touch']]],
-    ])->create();
-    $originalBlocks = $home->blocks;
-
-    $this->seed(HomeMediaSectionsSeeder::class);
-    $blocks = $home->refresh()->blocks;
-    $this->seed(HomeMediaSectionsSeeder::class);
-
-    expect(array_column($blocks, 'type'))->toBe(['hero', 'gallery', 'staff', 'video', 'cta_banner']);
-    expect([$blocks[0], $blocks[1], $blocks[4]])->toBe($originalBlocks);
-    expect($home->refresh()->blocks)->toBe($blocks);
-});
 
 test('reserved slugs cannot be used for pages', function () {
     $editor = User::factory()->editor()->create();

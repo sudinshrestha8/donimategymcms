@@ -37,7 +37,7 @@ test('saving the theme updates the public site immediately', function () {
     Page::factory()->home()->create();
     $theme = Schema::defaults((new ThemeSettings)->fields());
 
-    $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('theme.primary', '#1F4E9E'));
+    $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('theme.primary', '#D50511'));
 
     $this->actingAs($admin)
         ->put(route('admin.settings.update', 'theme'), [...$theme, 'primary' => '#0A7A55'])

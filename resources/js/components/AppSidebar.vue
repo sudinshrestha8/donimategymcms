@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
-    Boxes,
-    Briefcase,
     Building2,
     ExternalLink,
     FileText,
-    Handshake,
     Image,
     LayoutGrid,
     Menu,
@@ -42,19 +39,16 @@ const canManageSettings = computed(
 const contentNavItems: NavItem[] = [
     { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
     { title: 'Pages', href: pagesIndex(), icon: FileText },
-    { title: 'Projects', href: collectionsIndex('projects'), icon: Briefcase },
     {
-        title: 'News & notices',
+        title: 'News & offers',
         href: collectionsIndex('posts'),
         icon: Newspaper,
     },
-    { title: 'Brands', href: collectionsIndex('brands'), icon: Boxes },
-    { title: 'Clients', href: collectionsIndex('clients'), icon: Handshake },
     { title: 'Media library', href: mediaIndex(), icon: Image },
 ];
 
 const settingsNavItems: NavItem[] = [
-    { title: 'Company info', href: settingsEdit('site'), icon: Building2 },
+    { title: 'Club info', href: settingsEdit('site'), icon: Building2 },
     { title: 'Theme', href: settingsEdit('theme'), icon: Palette },
     { title: 'Navigation', href: settingsEdit('navigation'), icon: Menu },
     { title: 'Footer', href: settingsEdit('footer'), icon: PanelBottom },
@@ -95,3 +89,4 @@ const footerNavItems: NavItem[] = [
     </Sidebar>
     <slot />
 </template>
+

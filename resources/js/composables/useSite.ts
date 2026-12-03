@@ -13,6 +13,6 @@ export function useSite() {
         theme: computed(() => page.props.theme),
         navigation: computed(() => page.props.navigation),
         footer: computed(() => page.props.footer),
-        brands: computed(() => page.props.brands ?? []),
     };
 }
+

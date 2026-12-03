@@ -9,7 +9,7 @@ const props = defineProps<{
 }>();
 
 const backgrounds: Record<string, string> = {
-    white: 'bg-white text-site-ink',
+    white: 'bg-site-bg text-site-ink',
     soft: 'bg-site-soft text-site-ink',
     primary: 'bg-site-primary text-white',
     dark: 'bg-site-dark text-white',

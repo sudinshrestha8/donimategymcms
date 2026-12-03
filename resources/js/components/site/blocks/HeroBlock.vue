@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { Phone } from '@lucide/vue';
 import { computed } from 'vue';
+import BrandArt from '@/components/site/BrandArt.vue';
 import DynamicIcon from '@/components/site/DynamicIcon.vue';
-import HimalayaArt from '@/components/site/HimalayaArt.vue';
 import SiteButton from '@/components/site/SiteButton.vue';
+import { useSite } from '@/composables/useSite';
 import { useTranslate } from '@/composables/useTranslate';
 import { cn } from '@/lib/utils';
 import type { RenderedBlock, TranslatableValue } from '@/types/cms';
@@ -17,6 +19,7 @@ type HeroData = {
     primary_cta_url: string | null;
     secondary_cta_label: TranslatableValue;
     secondary_cta_url: string | null;
+    phone: string | null;
     image: string | null;
     variant: 'split' | 'full_width' | 'centered';
     highlights: {
@@ -29,18 +32,26 @@ type HeroData = {
 const props = defineProps<{ block: RenderedBlock<HeroData> }>();
 
 const { t, mediaUrl } = useTranslate();
+const { site } = useSite();
 
 const data = computed(() => props.block.data);
 const image = computed(() => mediaUrl(data.value.image));
+const logo = computed(() => mediaUrl(site.value.logo));
 const centered = computed(() => data.value.variant === 'centered');
-const fullWidthBackground = computed(
-    () => data.value.variant === 'full_width' && Boolean(image.value),
+const splitImage = computed(
+    () => data.value.variant === 'split' && Boolean(image.value),
+);
+const showLogoArt = computed(
+    () => !centered.value && !image.value && Boolean(logo.value),
 );
 const taglineParts = computed(() =>
     t(data.value.tagline)
         .split('|')
         .map((part) => part.trim())
         .filter(Boolean),
+);
+const phoneHref = computed(() =>
+    data.value.phone ? `tel:${data.value.phone.replace(/[^\d+]/g, '')}` : null,
 );
 </script>
 
@@ -49,10 +60,7 @@ const taglineParts = computed(() =>
         :id="block.settings.anchor || undefined"
         :class="
             cn(
-                'relative isolate overflow-hidden',
-                centered && 'bg-site-dark text-white',
-                !centered && !fullWidthBackground && 'bg-site-soft',
-                fullWidthBackground && 'bg-white',
+                'relative isolate overflow-hidden bg-site-bg text-white',
                 block.settings.hide_on_mobile && 'hidden md:block',
             )
         "
@@ -61,11 +69,7 @@ const taglineParts = computed(() =>
             :class="
                 cn(
                     'absolute inset-0 -z-10',
-                    !centered &&
-                        !fullWidthBackground &&
-                        'lg:left-auto lg:w-[56%]',
-                    fullWidthBackground &&
-                        'bottom-auto h-[clamp(17rem,65svh,34rem)] lg:bottom-0 lg:h-auto',
+                    splitImage && 'lg:left-auto lg:w-[62%]',
                 )
             "
         >
@@ -73,27 +77,21 @@ const taglineParts = computed(() =>
                 v-if="image"
                 :src="image"
                 alt=""
-                :class="
-                    cn(
-                        'h-full w-full object-cover',
-                        fullWidthBackground && 'object-[75%_bottom]',
-                    )
-                "
+                class="h-full w-full object-cover"
                 fetchpriority="high"
             />
-            <HimalayaArt v-else />
+            <BrandArt v-else />
             <div
-                v-if="fullWidthBackground"
-                class="absolute inset-0 bg-linear-to-b from-white/35 via-white/55 via-60% to-white lg:hidden"
-            />
-            <div
-                v-else
                 :class="
                     cn(
                         'absolute inset-0',
-                        centered
-                            ? 'bg-site-dark/70'
-                            : 'bg-site-soft/90 lg:bg-transparent lg:bg-linear-to-r lg:from-site-soft lg:via-site-soft/30 lg:to-transparent',
+                        centered && 'bg-site-bg/70',
+                        !centered &&
+                            splitImage &&
+                            'bg-site-bg/80 lg:bg-transparent lg:bg-linear-to-r lg:from-site-bg lg:via-site-bg/40 lg:to-transparent',
+                        !centered &&
+                            !splitImage &&
+                            'bg-linear-to-r from-site-bg/95 via-site-bg/70 to-site-bg/10',
                     )
                 "
             />
@@ -102,10 +100,7 @@ const taglineParts = computed(() =>
         <div
             :class="
                 cn(
-                    'site-container relative grid gap-12',
-                    fullWidthBackground
-                        ? 'pt-[clamp(1.5rem,5svh,4.5rem)] pb-[clamp(2rem,5svh,4rem)]'
-                        : 'pt-16 pb-28 md:pt-24 lg:pb-36',
+                    'site-container relative grid items-center gap-12 pt-16 pb-24 md:pt-24 md:pb-32 lg:pb-40',
                     centered ? 'text-center' : 'lg:grid-cols-12',
                 )
             "
@@ -114,23 +109,15 @@ const taglineParts = computed(() =>
                 :class="
                     cn(
                         centered
-                            ? 'mx-auto max-w-3xl'
-                            : 'lg:col-span-7 xl:col-span-6',
+                            ? 'mx-auto max-w-4xl'
+                            : 'lg:col-span-7 xl:col-span-7',
                     )
                 "
             >
                 <p
                     v-if="t(data.eyebrow)"
                     v-reveal
-                    :class="
-                        cn(
-                            'inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold tracking-[0.12em] uppercase',
-                            fullWidthBackground ? 'mb-4' : 'mb-6',
-                            centered
-                                ? 'border-white/20 bg-white/10 text-white'
-                                : 'border-site-primary/15 bg-white text-site-primary shadow-sm',
-                        )
-                    "
+                    class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold tracking-[0.18em] uppercase backdrop-blur"
                 >
                     <span class="relative flex size-2">
                         <span
@@ -145,20 +132,12 @@ const taglineParts = computed(() =>
 
                 <h1
                     v-reveal="80"
-                    :class="
-                        cn(
-                            'font-heading text-4xl leading-[1.1] font-extrabold tracking-tight text-balance sm:text-5xl',
-                            fullWidthBackground
-                                ? 'lg:text-[clamp(2.5rem,6svh,3.5rem)]'
-                                : 'lg:text-[3.5rem]',
-                            centered ? 'text-white' : 'text-site-primary-dark',
-                        )
-                    "
+                    class="font-heading text-5xl leading-[0.95] font-extrabold tracking-tight text-balance text-site-heading uppercase sm:text-6xl lg:text-[5.5rem]"
                 >
                     {{ t(data.headline) }}
                     <span
                         v-if="t(data.highlight)"
-                        class="bg-gradient-to-r from-site-accent to-site-accent/80 bg-clip-text text-transparent"
+                        class="bg-linear-to-r from-site-accent to-site-primary bg-clip-text text-transparent"
                     >
                         {{ t(data.highlight) }}
                     </span>
@@ -169,17 +148,15 @@ const taglineParts = computed(() =>
                     v-reveal="140"
                     :class="
                         cn(
-                            'mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-heading text-sm font-semibold tracking-[0.2em] uppercase',
-                            centered
-                                ? 'justify-center text-white/80'
-                                : 'text-site-secondary',
+                            'mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-heading text-base font-semibold tracking-[0.25em] text-site-accent uppercase',
+                            centered && 'justify-center',
                         )
                     "
                 >
                     <template v-for="(part, index) in taglineParts" :key="part">
                         <span
                             v-if="index > 0"
-                            class="size-1.5 rounded-full bg-site-accent"
+                            class="size-1.5 rounded-full bg-site-primary"
                             aria-hidden="true"
                         />
                         <span>{{ part }}</span>
@@ -191,11 +168,8 @@ const taglineParts = computed(() =>
                     v-reveal="200"
                     :class="
                         cn(
-                            'max-w-2xl text-lg leading-relaxed text-pretty',
-                            fullWidthBackground ? 'mt-4' : 'mt-6',
-                            centered
-                                ? 'mx-auto text-white/80'
-                                : 'text-site-muted',
+                            'mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-white/75',
+                            centered && 'mx-auto',
                         )
                     "
                 >
@@ -206,8 +180,7 @@ const taglineParts = computed(() =>
                     v-reveal="260"
                     :class="
                         cn(
-                            'flex flex-wrap gap-4',
-                            fullWidthBackground ? 'mt-6' : 'mt-9',
+                            'mt-9 flex flex-wrap items-center gap-4',
                             centered && 'justify-center',
                         )
                     "
@@ -227,19 +200,48 @@ const taglineParts = computed(() =>
                             t(data.secondary_cta_label)
                         "
                         :href="data.secondary_cta_url"
-                        :variant="centered ? 'outline-light' : 'outline'"
+                        variant="outline-light"
                         size="lg"
                     >
                         {{ t(data.secondary_cta_label) }}
                     </SiteButton>
                 </div>
 
+                <a
+                    v-if="phoneHref"
+                    v-reveal="300"
+                    :href="phoneHref"
+                    :class="
+                        cn(
+                            'group mt-7 inline-flex items-center gap-3 text-white/80 transition hover:text-white',
+                            centered && 'justify-center',
+                        )
+                    "
+                >
+                    <span
+                        class="flex size-11 items-center justify-center rounded-full bg-site-primary/20 text-site-accent ring-1 ring-site-primary/40 transition group-hover:bg-site-primary group-hover:text-white"
+                    >
+                        <Phone class="size-5" />
+                    </span>
+                    <span class="text-left">
+                        <span
+                            class="block text-xs tracking-[0.2em] text-white/50 uppercase"
+                        >
+                            Call us
+                        </span>
+                        <span
+                            class="block font-heading text-2xl font-bold tracking-wider"
+                        >
+                            {{ data.phone }}
+                        </span>
+                    </span>
+                </a>
+
                 <div
                     v-if="data.highlights?.length"
                     :class="
                         cn(
-                            'grid gap-4 sm:grid-cols-2',
-                            fullWidthBackground ? 'mt-7' : 'mt-12',
+                            'mt-12 grid gap-4 sm:grid-cols-2',
                             data.highlights.length > 2 && 'xl:grid-cols-3',
                             centered && 'text-left',
                         )
@@ -249,16 +251,16 @@ const taglineParts = computed(() =>
                         v-for="(item, index) in data.highlights"
                         :key="index"
                         v-reveal="320 + index * 80"
-                        class="flex items-start gap-3 rounded-card border border-white/60 bg-white/90 p-4 shadow-card backdrop-blur"
+                        class="flex items-start gap-3 rounded-card border border-white/10 bg-site-surface/70 p-4 backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-site-primary/50"
                     >
                         <span
-                            class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-site-primary/10 text-site-primary"
+                            class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-site-primary/15 text-site-accent"
                         >
                             <DynamicIcon :name="item.icon" class="size-5" />
                         </span>
                         <span>
                             <span
-                                class="block font-heading text-sm font-semibold text-site-ink"
+                                class="block font-heading text-lg leading-tight font-bold tracking-wide text-site-heading uppercase"
                             >
                                 {{ t(item.title) }}
                             </span>
@@ -272,19 +274,27 @@ const taglineParts = computed(() =>
                     </div>
                 </div>
             </div>
+
+            <div
+                v-if="showLogoArt"
+                v-reveal="200"
+                class="relative hidden items-center justify-center lg:col-span-5 lg:flex"
+            >
+                <div
+                    class="absolute size-[26rem] rounded-full bg-site-primary/25 blur-3xl"
+                    aria-hidden="true"
+                />
+                <img
+                    :src="logo ?? undefined"
+                    :alt="t(site.company_name)"
+                    class="animate-float relative size-80 rounded-full object-contain shadow-2xl ring-1 shadow-site-primary/30 ring-white/10 xl:size-96"
+                />
+            </div>
         </div>
 
-        <svg
-            v-if="!fullWidthBackground"
-            class="absolute inset-x-0 bottom-0 h-16 w-full text-white md:h-24"
-            viewBox="0 0 1440 120"
-            preserveAspectRatio="none"
+        <div
+            class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-site-bg to-transparent"
             aria-hidden="true"
-        >
-            <path
-                fill="currentColor"
-                d="M0 120V80l120-28 140 40 180-62 160 54 150-46 170 50 190-70 150 44 180-36v94Z"
-            />
-        </svg>
+        />
     </section>
 </template>

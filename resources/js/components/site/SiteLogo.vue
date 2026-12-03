@@ -7,9 +7,10 @@ import { cn } from '@/lib/utils';
 const props = withDefaults(
     defineProps<{
         light?: boolean;
+        size?: 'md' | 'lg';
         class?: string;
     }>(),
-    { light: false },
+    { light: false, size: 'md' },
 );
 
 const { site } = useSite();
@@ -22,6 +23,8 @@ const logo = computed(() =>
             : site.value.logo,
     ),
 );
+
+const showName = computed(() => site.value.show_logo_name || !logo.value);
 </script>
 
 <template>
@@ -32,19 +35,14 @@ const logo = computed(() =>
             :alt="t(site.company_name)"
             :class="
                 cn(
-                    'h-12 w-auto object-contain',
-                    light && !site.logo_light && 'rounded-lg bg-white p-1',
+                    'w-auto shrink-0 rounded-full object-contain transition-transform duration-300 hover:scale-105',
+                    size === 'lg' ? 'h-28' : 'h-16',
                 )
             "
         />
-        <span class="flex flex-col leading-tight">
+        <span v-if="showName" class="flex flex-col leading-tight">
             <span
-                :class="
-                    cn(
-                        'font-heading text-[0.95rem] font-bold tracking-tight',
-                        light ? 'text-white' : 'text-site-primary-dark',
-                    )
-                "
+                class="font-heading text-xl font-bold tracking-wide text-white uppercase"
             >
                 {{ t(site.company_name) }}
             </span>

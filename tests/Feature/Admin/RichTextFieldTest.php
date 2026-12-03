@@ -2,7 +2,6 @@
 
 use App\Models\Page;
 use App\Models\Post;
-use App\Models\Project;
 use App\Models\User;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -32,7 +31,7 @@ function textBlockPagePayload(array $body): array
  * @param  array<string, mixed>  $body
  * @return array<string, mixed>
  */
-function collectionPayload(string $collection, Post|Project $record, array $body): array
+function collectionPayload(string $collection, Post $record, array $body): array
 {
     return [
         'title' => $record->title,
@@ -40,7 +39,6 @@ function collectionPayload(string $collection, Post|Project $record, array $body
         'category' => $record->category,
         'status' => 'published',
         'body' => $body,
-        ...($collection === 'projects' ? ['sort_order' => 0] : []),
     ];
 }
 
@@ -114,7 +112,6 @@ test('legacy plain text bodies open, save and render unchanged', function (strin
         ->assertInertia(fn (Assert $inertia) => $inertia->where(Str::singular($collection).'.body.en', $legacy));
 })->with([
     'news' => ['posts', Post::class],
-    'projects' => ['projects', Project::class],
 ]);
 
 test('rich text bodies reject unsafe links and unsupported formatting in either language', function (string $collection, string $factory, string $label) {
@@ -136,7 +133,6 @@ test('rich text bodies reject unsafe links and unsupported formatting in either 
     expect($record->refresh()->body['en'] ?? null)->not->toBe($unsafeLink);
 })->with([
     'news' => ['posts', Post::class, 'body'],
-    'projects' => ['projects', Project::class, 'case study'],
 ]);
 
 test('HTML and CSS source survive saving and reopening a Page Text block', function () {
@@ -174,7 +170,6 @@ test('HTML and CSS source are rendered in post bodies and case studies', functio
                 && str_contains($html, '<div data-cms-class="details"><strong>Details</strong></div>')));
 })->with([
     'news' => ['posts', Post::class],
-    'projects' => ['projects', Project::class],
 ]);
 
 test('post excerpts render HTML on the post and stay plain in feeds and metadata', function () {

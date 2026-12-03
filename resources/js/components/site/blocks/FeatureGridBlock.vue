@@ -52,7 +52,7 @@ const { t } = useTranslate();
                             'group flex gap-5 rounded-card border p-6 transition duration-300 hover:-translate-y-0.5',
                             inverted
                                 ? 'border-white/10 bg-white/5 hover:bg-white/10'
-                                : 'border-site-border/80 bg-white shadow-card hover:shadow-card-hover',
+                                : 'border-site-border/80 bg-site-surface shadow-card hover:border-site-primary/60 hover:shadow-card-hover',
                         )
                     "
                 >
@@ -72,7 +72,7 @@ const { t } = useTranslate();
                         <h3
                             :class="
                                 cn(
-                                    'font-heading text-lg font-bold',
+                                    'font-heading text-xl font-bold tracking-wide uppercase',
                                     inverted ? 'text-white' : 'text-site-ink',
                                 )
                             "

@@ -33,8 +33,8 @@ const { t } = useTranslate();
                 cn(
                     'mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-[0.14em] uppercase',
                     inverted
-                        ? 'bg-white/10 text-white'
-                        : 'bg-site-secondary/10 text-site-secondary',
+                        ? 'border border-white/15 bg-white/5 text-white'
+                        : 'border border-site-primary/40 bg-site-primary/10 text-site-accent',
                 )
             "
         >
@@ -45,13 +45,18 @@ const { t } = useTranslate();
             v-if="t(title)"
             :class="
                 cn(
-                    'font-heading text-3xl leading-tight font-bold tracking-tight text-balance md:text-4xl lg:text-[2.6rem]',
-                    inverted ? 'text-white' : 'text-site-ink',
+                    'font-heading text-4xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-5xl lg:text-6xl',
+                    inverted ? 'text-white' : 'text-site-heading',
                 )
             "
         >
             {{ t(title) }}
         </h2>
+        <span
+            v-if="t(title)"
+            :class="cn('mt-5 block h-1 w-16 rounded-full bg-site-primary', align === 'center' && 'mx-auto')"
+            aria-hidden="true"
+        />
         <p
             v-if="t(subtitle)"
             :class="

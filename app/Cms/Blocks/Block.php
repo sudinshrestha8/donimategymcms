@@ -27,7 +27,7 @@ abstract class Block
     abstract public function fields(): array;
 
     /**
-     * Load collection data the block needs at render time (projects, posts, brands...).
+     * Load collection data the block needs at render time (news posts...).
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
@@ -51,10 +51,10 @@ abstract class Block
                 ->help('Lets menu links jump to this section, e.g. "services" for /#services.')
                 ->half(),
             Field::select('background', [
-                'white' => 'White',
-                'soft' => 'Soft tint',
-                'primary' => 'Primary colour',
-                'dark' => 'Dark',
+                'white' => 'Black (default)',
+                'soft' => 'Charcoal',
+                'primary' => 'Brand red',
+                'dark' => 'Pure black',
             ])->default('white')->required()->half(),
             Field::select('spacing', [
                 'none' => 'None',

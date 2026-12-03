@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
-    Boxes,
-    Briefcase,
     ExternalLink,
     FileText,
-    Handshake,
     Image,
     Newspaper,
 } from '@lucide/vue';
@@ -20,7 +17,7 @@ import { edit as pageEdit, index as pagesIndex } from '@/routes/admin/pages';
 
 const props = defineProps<{
     counts: Record<
-        'pages' | 'projects' | 'posts' | 'brands' | 'clients' | 'media',
+        'pages' | 'posts' | 'media',
         number
     >;
     recentPages: {
@@ -49,28 +46,10 @@ const cards = computed<
         href: pagesIndex.url(),
     },
     {
-        label: 'Projects',
-        count: props.counts.projects,
-        icon: Briefcase,
-        href: collectionsIndex.url('projects'),
-    },
-    {
-        label: 'News posts',
+        label: 'News & offers',
         count: props.counts.posts,
         icon: Newspaper,
         href: collectionsIndex.url('posts'),
-    },
-    {
-        label: 'Brands',
-        count: props.counts.brands,
-        icon: Boxes,
-        href: collectionsIndex.url('brands'),
-    },
-    {
-        label: 'Clients',
-        count: props.counts.clients,
-        icon: Handshake,
-        href: collectionsIndex.url('clients'),
     },
     {
         label: 'Media files',
@@ -88,7 +67,7 @@ const cards = computed<
         <div class="flex flex-wrap items-start justify-between gap-4">
             <Heading
                 :title="`Welcome back, ${user.name.split(' ')[0]}`"
-                description="Manage everything visitors see on the website."
+                description="Manage everything visitors see on the DOMIN8 FIT CLUB website."
             />
             <a
                 :href="home.url()"
@@ -155,3 +134,4 @@ const cards = computed<
         </div>
     </div>
 </template>
+

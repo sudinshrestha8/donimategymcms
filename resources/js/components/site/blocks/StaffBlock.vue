@@ -45,7 +45,7 @@ const { t } = useTranslate();
                 <article
                     v-for="(member, index) in block.data.staff_members"
                     :key="index"
-                    class="group overflow-hidden rounded-card border border-site-border/80 bg-white text-site-ink shadow-card"
+                    class="group overflow-hidden rounded-card border border-site-border/80 bg-site-surface text-site-ink shadow-card"
                 >
                     <CoverImage
                         :src="member.photo"
@@ -54,10 +54,10 @@ const { t } = useTranslate();
                         class="aspect-4/3"
                     />
                     <div class="p-6">
-                        <h3 class="font-heading text-lg leading-snug font-bold">
+                        <h3 class="font-heading text-xl leading-snug font-bold tracking-wide uppercase">
                             {{ t(member.name) }}
                         </h3>
-                        <p class="mt-1 text-sm font-semibold text-site-primary">
+                        <p class="mt-1 text-sm font-semibold text-site-accent">
                             {{ t(member.role) }}
                         </p>
                         <p

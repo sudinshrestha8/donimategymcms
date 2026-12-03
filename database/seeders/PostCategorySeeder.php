@@ -16,9 +16,9 @@ class PostCategorySeeder extends Seeder
 
         DB::table('post_categories')->insertOrIgnore([
             ['slug' => 'announcement', 'name' => 'Announcement', 'created_at' => $timestamp, 'updated_at' => $timestamp],
-            ['slug' => 'training', 'name' => 'Training', 'created_at' => $timestamp, 'updated_at' => $timestamp],
-            ['slug' => 'project', 'name' => 'Project', 'created_at' => $timestamp, 'updated_at' => $timestamp],
-            ['slug' => 'admission', 'name' => 'Admission', 'created_at' => $timestamp, 'updated_at' => $timestamp],
+            ['slug' => 'offer', 'name' => 'Offer', 'created_at' => $timestamp, 'updated_at' => $timestamp],
+            ['slug' => 'event', 'name' => 'Event', 'created_at' => $timestamp, 'updated_at' => $timestamp],
+            ['slug' => 'fitness-tips', 'name' => 'Fitness tips', 'created_at' => $timestamp, 'updated_at' => $timestamp],
         ]);
     }
 }

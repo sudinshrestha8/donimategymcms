@@ -18,7 +18,7 @@ class SiteSettings extends SettingsGroup
 
     public function description(): string
     {
-        return 'Company name, logos, registration details, contact information and default SEO.';
+        return 'Club name, logos, contact numbers, WhatsApp, social links, location and default SEO.';
     }
 
     public function fields(): array
@@ -29,8 +29,9 @@ class SiteSettings extends SettingsGroup
             Field::text('tagline')->translatable()->half(),
             Field::textarea('description', 3)->label('Short description')->translatable(),
             Field::image('logo')->half(),
-            Field::image('logo_light')->label('Logo for dark backgrounds')->half(),
+            Field::image('logo_light')->label('Logo for dark backgrounds')->half()->help('Optional. The DOMIN8 logo already works on black, so this can stay empty.'),
             Field::image('favicon')->half(),
+            Field::toggle('show_logo_name')->label('Show the club name next to the logo')->half()->help('Turn off when the logo already contains the name.'),
             Field::text('registration_no')->label('Company registration no.')->half(),
             Field::text('vat_no')->label('VAT / PAN no.')->half(),
             Field::text('registration_date')->half(),
@@ -46,7 +47,10 @@ class SiteSettings extends SettingsGroup
                 Field::text('label')->translatable()->half(),
                 Field::text('address')->translatable()->required()->half(),
             ])->max(6),
-            Field::url('map_url')->label('Google Maps link'),
+            Field::url('map_url')->label('Google Maps link')->help('Used for the Get directions button.'),
+            Field::text('whatsapp_number')->label('WhatsApp number')->max(20)->placeholder('9779861059492')->help('Digits only, with country code and no + (Nepal is 977).')->half(),
+            Field::text('whatsapp_message')->label('WhatsApp greeting')->translatable()->help('Text pre-filled when visitors open WhatsApp.')->half(),
+            Field::toggle('show_whatsapp_button')->label('Show floating WhatsApp button')->default(true),
             Field::text('working_hours')->translatable(),
             Field::repeater('socials', [
                 Field::select('platform', [

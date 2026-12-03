@@ -3,7 +3,6 @@
 namespace App\Http\Middleware;
 
 use App\Cms\SettingsRegistry;
-use App\Models\Brand;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -28,10 +27,6 @@ class ShareSiteData
             'theme' => fn (): array => $this->settings->values('theme'),
             'navigation' => fn (): array => $this->settings->values('navigation'),
             'footer' => fn (): array => $this->settings->values('footer'),
-            'brands' => fn (): array => Brand::query()
-                ->active()
-                ->get(['id', 'name', 'short_name', 'logo', 'icon', 'accent_color', 'url'])
-                ->toArray(),
         ]);
 
         return $next($request);

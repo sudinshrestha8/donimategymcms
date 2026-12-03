@@ -35,8 +35,8 @@ class CtaBannerBlock extends Block
             ...$this->ctaFields('primary_cta', 'Primary button'),
             ...$this->ctaFields('secondary_cta', 'Secondary button'),
             Field::select('style', [
-                'gradient' => 'Blue gradient',
-                'accent' => 'Orange',
+                'gradient' => 'Red gradient',
+                'accent' => 'Bright red',
                 'dark' => 'Dark',
             ])->default('gradient')->required(),
             Field::image('image')->label('Decorative image'),

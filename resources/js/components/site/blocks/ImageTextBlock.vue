@@ -51,8 +51,8 @@ const hasFacts = computed(() => props.block.data.facts?.length > 0);
                         cn(
                             'mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-[0.14em] uppercase',
                             inverted
-                                ? 'bg-white/10 text-white'
-                                : 'bg-site-secondary/10 text-site-secondary',
+                                ? 'border border-white/15 bg-white/5 text-white'
+                                : 'border border-site-primary/40 bg-site-primary/10 text-site-accent',
                         )
                     "
                 >
@@ -62,8 +62,8 @@ const hasFacts = computed(() => props.block.data.facts?.length > 0);
                 <h2
                     :class="
                         cn(
-                            'font-heading text-3xl leading-tight font-bold tracking-tight text-balance md:text-4xl',
-                            inverted ? 'text-white' : 'text-site-ink',
+                            'font-heading text-4xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-5xl',
+                            inverted ? 'text-white' : 'text-site-heading',
                         )
                     "
                 >
@@ -123,19 +123,19 @@ const hasFacts = computed(() => props.block.data.facts?.length > 0);
                     v-if="hasFacts"
                     :class="
                         cn(
-                            'relative rounded-card border border-site-border bg-white p-7 text-site-ink shadow-card-hover md:p-9',
+                            'relative rounded-card border border-site-border bg-site-surface p-7 text-site-ink shadow-card-hover md:p-9',
                             image &&
                                 'mt-6 lg:absolute lg:-bottom-10 lg:-left-10 lg:mt-0 lg:max-w-sm',
                         )
                     "
                 >
                     <div
-                        class="absolute -top-px right-10 left-10 h-1 rounded-b-full bg-gradient-to-r from-site-primary via-site-accent to-site-secondary"
+                        class="absolute -top-px right-10 left-10 h-1 rounded-b-full bg-gradient-to-r from-site-primary via-site-accent to-site-primary"
                         aria-hidden="true"
                     />
                     <p
                         v-if="t(block.data.card_title)"
-                        class="font-heading text-xl font-bold text-site-primary-dark"
+                        class="font-heading text-2xl font-bold tracking-wide text-site-heading uppercase"
                     >
                         {{ t(block.data.card_title) }}
                     </p>
@@ -152,7 +152,7 @@ const hasFacts = computed(() => props.block.data.facts?.length > 0);
                             class="flex items-center gap-4 py-3.5"
                         >
                             <span
-                                class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-site-soft text-site-primary"
+                                class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-site-soft text-site-accent"
                             >
                                 <DynamicIcon :name="fact.icon" class="size-5" />
                             </span>

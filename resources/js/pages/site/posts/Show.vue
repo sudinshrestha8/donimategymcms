@@ -48,7 +48,7 @@ const { formatDate } = useDateFormat();
                     </span>
                 </div>
                 <h1
-                    class="mt-6 font-heading text-3xl leading-tight font-extrabold text-balance text-site-primary-dark md:text-5xl"
+                    class="mt-6 font-heading text-3xl leading-tight font-extrabold text-balance text-site-heading md:text-5xl"
                 >
                     {{ t(post.title) }}
                 </h1>

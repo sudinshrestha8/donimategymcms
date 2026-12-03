@@ -56,7 +56,7 @@ const { formatDate } = useDateFormat();
                     :key="post.id"
                     v-reveal="index * 100"
                     :href="post.url"
-                    class="group flex flex-col overflow-hidden rounded-card border border-site-border/80 bg-white text-site-ink shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+                    class="group flex flex-col overflow-hidden rounded-card border border-site-border/80 bg-site-surface text-site-ink shadow-card transition duration-300 hover:-translate-y-1 hover:border-site-primary/60 hover:shadow-card-hover"
                 >
                     <CoverImage
                         :src="post.cover_image"
@@ -67,7 +67,7 @@ const { formatDate } = useDateFormat();
                     <div class="flex flex-1 flex-col p-6">
                         <div class="flex items-center gap-3 text-xs">
                             <span
-                                class="rounded-full bg-site-accent/10 px-2.5 py-1 font-semibold text-site-accent"
+                                class="rounded-full bg-site-primary/15 px-2.5 py-1 font-semibold text-site-accent"
                             >
                                 {{ post.category }}
                             </span>
@@ -80,7 +80,7 @@ const { formatDate } = useDateFormat();
                             </span>
                         </div>
                         <h3
-                            class="mt-4 line-clamp-2 font-heading text-lg leading-snug font-bold transition-colors group-hover:text-site-primary"
+                            class="mt-4 line-clamp-2 font-heading text-xl leading-snug font-bold tracking-wide uppercase transition-colors group-hover:text-site-accent"
                         >
                             {{ t(post.title) }}
                         </h3>
@@ -92,7 +92,7 @@ const { formatDate } = useDateFormat();
                         </p>
                         <span
                             v-if="t(block.data.read_more_label)"
-                            class="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-site-primary"
+                            class="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-site-accent"
                         >
                             {{ t(block.data.read_more_label) }}
                             <ArrowRight

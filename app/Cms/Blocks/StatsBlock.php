@@ -18,7 +18,7 @@ class StatsBlock extends Block
 
     public function description(): string
     {
-        return 'Animated numbers such as projects delivered or training programs.';
+        return 'Animated numbers such as members, years open or equipment count.';
     }
 
     public function icon(): string

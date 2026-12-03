@@ -12,6 +12,8 @@ class ThemeSettings extends SettingsGroup
      * @var array<string, string>
      */
     public const array FONTS = [
+        'Barlow Condensed' => 'Barlow Condensed',
+        'Oswald' => 'Oswald',
         'Poppins' => 'Poppins',
         'Inter' => 'Inter',
         'Open Sans' => 'Open Sans',
@@ -35,24 +37,27 @@ class ThemeSettings extends SettingsGroup
 
     public function description(): string
     {
-        return 'Colours, fonts and shapes applied across the public website.';
+        return 'Black-and-red colours, fonts and shapes applied across the public website.';
     }
 
     public function fields(): array
     {
         return [
-            Field::color('primary')->label('Primary')->default('#1F4E9E')->required()->half(),
-            Field::color('primary_dark')->label('Primary (dark)')->default('#12306B')->required()->half(),
-            Field::color('accent')->label('Accent')->default('#F58220')->required()->half(),
-            Field::color('secondary')->label('Secondary')->default('#6B3FA0')->required()->half(),
-            Field::color('success')->label('Green')->default('#2E9E4F')->required()->half(),
-            Field::color('teal')->label('Teal')->default('#1496A6')->required()->half(),
-            Field::color('text')->label('Text')->default('#1A2233')->required()->half(),
-            Field::color('text_muted')->label('Muted text')->default('#5B6577')->required()->half(),
-            Field::color('background_soft')->label('Soft background')->default('#F3F7FC')->required()->half(),
-            Field::color('border')->label('Borders')->default('#DDE5F0')->required()->half(),
-            Field::color('dark')->label('Dark sections')->default('#0B1B3F')->required()->half(),
-            Field::select('heading_font', self::FONTS)->default('Poppins')->required()->half(),
+            Field::color('primary')->label('Brand red')->default('#D50511')->required()->half(),
+            Field::color('primary_dark')->label('Brand red (dark / hover)')->default('#9E030C')->required()->half(),
+            Field::color('accent')->label('Bright red (highlights)')->default('#FF3B47')->required()->half(),
+            Field::color('secondary')->label('Light neutral')->default('#E5E5E5')->required()->half(),
+            Field::color('success')->label('Orange')->default('#F97316')->required()->half(),
+            Field::color('teal')->label('Steel grey')->default('#9CA3AF')->required()->half(),
+            Field::color('text')->label('Text')->default('#F2F2F2')->required()->half(),
+            Field::color('text_muted')->label('Muted text')->default('#A3A3A3')->required()->half(),
+            Field::color('background_soft')->label('Charcoal background')->default('#111111')->required()->half(),
+            Field::color('border')->label('Borders')->default('#2A2A2A')->required()->half(),
+            Field::color('background')->label('Page background')->default('#0A0A0A')->required()->half(),
+            Field::color('surface')->label('Cards & panels')->default('#151515')->required()->half(),
+            Field::color('heading')->label('Headings')->default('#FFFFFF')->required()->half(),
+            Field::color('dark')->label('Pure black sections')->default('#050505')->required()->half(),
+            Field::select('heading_font', self::FONTS)->default('Barlow Condensed')->required()->half(),
             Field::select('body_font', self::FONTS)->default('Inter')->required()->half(),
             Field::select('radius', ['sm' => 'Subtle (8px)', 'md' => 'Rounded (16px)', 'lg' => 'Soft (24px)'])
                 ->label('Card corners')

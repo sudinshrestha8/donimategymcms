@@ -17,13 +17,13 @@ withDefaults(
 
 const variants: Record<Variant, string> = {
     primary:
-        'bg-site-primary text-white shadow-lg shadow-site-primary/25 hover:bg-site-primary-dark',
-    accent: 'bg-site-accent text-white shadow-lg shadow-site-accent/30 hover:brightness-95',
+        'btn-shine bg-site-primary text-white shadow-lg shadow-site-primary/30 hover:bg-site-primary-dark hover:shadow-site-primary/50',
+    accent: 'btn-shine bg-site-primary text-white shadow-lg shadow-site-primary/35 hover:-translate-y-0.5 hover:bg-site-accent hover:shadow-site-accent/40',
     outline:
-        'border border-site-primary/30 bg-white text-site-primary hover:border-site-primary hover:bg-site-primary/5',
-    light: 'bg-white text-site-primary-dark shadow-lg hover:bg-site-soft',
+        'border-2 border-white/25 bg-transparent text-site-heading hover:border-site-accent hover:bg-site-accent/10 hover:text-site-accent',
+    light: 'btn-shine bg-white text-black shadow-lg hover:bg-white/90',
     'outline-light':
-        'border border-white/40 text-white hover:border-white hover:bg-white/10',
+        'border-2 border-white/40 text-white hover:border-white hover:bg-white/10',
 };
 </script>
 
@@ -32,8 +32,10 @@ const variants: Record<Variant, string> = {
         :href="href"
         :class="
             cn(
-                'group inline-flex items-center justify-center gap-2 rounded-button font-heading font-semibold transition-all duration-200 focus-visible:ring-2 focus-visible:ring-site-accent focus-visible:ring-offset-2 focus-visible:outline-none',
-                size === 'lg' ? 'px-7 py-3.5 text-base' : 'px-5 py-2.5 text-sm',
+                'group inline-flex items-center justify-center gap-2 rounded-button font-heading font-semibold tracking-wider uppercase transition-all duration-200 focus-visible:ring-2 focus-visible:ring-site-accent focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg focus-visible:outline-none',
+                size === 'lg'
+                    ? 'px-8 py-3.5 text-lg'
+                    : 'px-5 py-2.5 text-base',
                 variants[variant],
             )
         "
@@ -41,7 +43,7 @@ const variants: Record<Variant, string> = {
         <slot />
         <ArrowRight
             v-if="arrow"
-            class="size-4 transition-transform group-hover:translate-x-0.5"
+            class="size-4 transition-transform group-hover:translate-x-1"
         />
     </SmartLink>
 </template>

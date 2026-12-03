@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import SiteFooter from '@/components/site/SiteFooter.vue';
 import SiteHeader from '@/components/site/SiteHeader.vue';
 import SiteTopBar from '@/components/site/SiteTopBar.vue';
+import WhatsAppButton from '@/components/site/WhatsAppButton.vue';
 import { useSite } from '@/composables/useSite';
 import { useTranslate } from '@/composables/useTranslate';
 
@@ -28,6 +29,9 @@ const themeStyle = computed(() => {
         '--site-bg-soft': tokens.background_soft,
         '--site-border': tokens.border,
         '--site-dark': tokens.dark,
+        '--site-bg': tokens.background,
+        '--site-surface': tokens.surface,
+        '--site-heading': tokens.heading,
         '--site-font-heading': `'${tokens.heading_font}', ui-sans-serif, system-ui, sans-serif`,
         '--site-font-body': `'${tokens.body_font}', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif`,
         '--site-radius': radii[tokens.radius] ?? radii.md,
@@ -50,11 +54,14 @@ const fontsHref = computed(() => {
 });
 
 const favicon = computed(() => mediaUrl(site.value.favicon));
+const pageBackground = computed(
+    () => `html { background-color: ${theme.value.background}; color-scheme: dark; }`,
+);
 </script>
 
 <template>
     <div
-        class="flex min-h-screen flex-col bg-white font-body text-site-ink antialiased"
+        class="flex min-h-screen flex-col bg-site-bg font-body text-site-ink antialiased"
         :style="themeStyle"
     >
         <Head>
@@ -66,6 +73,9 @@ const favicon = computed(() => mediaUrl(site.value.favicon));
             />
             <link rel="stylesheet" :href="fontsHref" />
             <link v-if="favicon" rel="icon" :href="favicon" />
+            <component :is="'style'" head-key="site-background">{{
+                pageBackground
+            }}</component>
         </Head>
 
         <a
@@ -83,5 +93,6 @@ const favicon = computed(() => mediaUrl(site.value.favicon));
         </main>
 
         <SiteFooter />
+        <WhatsAppButton />
     </div>
 </template>

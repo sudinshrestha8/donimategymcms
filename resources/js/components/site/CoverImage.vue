@@ -21,25 +21,17 @@ const url = computed(() => mediaUrl(props.src));
             v-if="url"
             :src="url"
             :alt="alt"
-            class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
             loading="lazy"
         />
         <div
             v-else
-            class="flex h-full w-full items-center justify-center bg-gradient-to-br from-site-primary to-site-primary-dark"
+            class="flex h-full w-full items-center justify-center bg-linear-to-br from-site-primary-dark via-site-dark to-site-bg"
         >
-            <svg
-                class="absolute inset-x-0 bottom-0 h-1/2 w-full text-white/10"
-                viewBox="0 0 400 100"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-            >
-                <path
-                    fill="currentColor"
-                    d="M0 100V60l60-30 50 25 70-45 60 40 50-20 50 30 60-25v65Z"
-                />
-            </svg>
-            <DynamicIcon :name="icon" class="relative size-12 text-white/80" />
+            <DynamicIcon
+                :name="icon || 'dumbbell'"
+                class="relative size-14 text-white/30"
+            />
         </div>
     </div>
 </template>

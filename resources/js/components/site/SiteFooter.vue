@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { Mail, MapPin, Phone } from '@lucide/vue';
+import { Clock, Mail, MapPin, Phone } from '@lucide/vue';
 import { computed } from 'vue';
-import DynamicIcon from '@/components/site/DynamicIcon.vue';
 import SiteLogo from '@/components/site/SiteLogo.vue';
 import SmartLink from '@/components/site/SmartLink.vue';
 import SocialIcon from '@/components/site/SocialIcon.vue';
 import { useSite } from '@/composables/useSite';
 import { useTranslate } from '@/composables/useTranslate';
+import { useWhatsApp } from '@/composables/useWhatsApp';
 
-const { site, footer, brands } = useSite();
-const { t, mediaUrl } = useTranslate();
+const { site, footer } = useSite();
+const { t } = useTranslate();
+const { whatsappUrl } = useWhatsApp();
 
 const copyright = computed(() =>
     t(footer.value.copyright).replace(
@@ -17,73 +18,49 @@ const copyright = computed(() =>
         String(new Date().getFullYear()),
     ),
 );
+
+const socials = computed(() => {
+    const links = (site.value.socials ?? []).filter(
+        (social) => social.platform !== 'whatsapp',
+    );
+
+    return whatsappUrl.value
+        ? [...links, { platform: 'whatsapp', url: whatsappUrl.value }]
+        : links;
+});
 </script>
 
 <template>
     <footer class="relative overflow-hidden bg-site-dark text-white/70">
         <div
-            class="pointer-events-none absolute -top-40 -right-40 size-[28rem] rounded-full bg-site-primary/30 blur-3xl"
+            class="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-transparent via-site-primary to-transparent"
             aria-hidden="true"
         />
-
         <div
-            v-if="footer.show_brands && brands.length"
-            class="relative border-b border-white/10"
-        >
-            <div
-                class="site-container flex flex-wrap items-center justify-center gap-x-10 gap-y-4 py-8"
-            >
-                <SmartLink
-                    v-for="brand in brands"
-                    :key="brand.id"
-                    :href="brand.url || '#'"
-                    class="flex items-center gap-3 rounded-xl px-3 py-2 transition hover:bg-white/5"
-                >
-                    <img
-                        v-if="brand.logo"
-                        :src="mediaUrl(brand.logo) ?? undefined"
-                        :alt="t(brand.name)"
-                        class="size-10 rounded-lg bg-white object-contain p-1"
-                    />
-                    <span
-                        v-else
-                        class="flex size-10 items-center justify-center rounded-lg"
-                        :style="{
-                            backgroundColor: brand.accent_color ?? undefined,
-                        }"
-                    >
-                        <DynamicIcon
-                            :name="brand.icon"
-                            class="size-5 text-white"
-                        />
-                    </span>
-                    <span class="font-heading text-sm font-semibold text-white">
-                        {{ brand.short_name }}
-                    </span>
-                </SmartLink>
-            </div>
-        </div>
+            class="pointer-events-none absolute -top-40 -right-40 size-[28rem] rounded-full bg-site-primary/20 blur-3xl"
+            aria-hidden="true"
+        />
 
         <div
             class="site-container relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-12"
         >
             <div class="lg:col-span-4">
-                <SiteLogo light />
+                <SiteLogo light size="lg" />
                 <p
                     v-if="t(footer.about)"
                     class="mt-5 max-w-sm text-sm leading-relaxed"
                 >
                     {{ t(footer.about) }}
                 </p>
-                <div v-if="site.socials?.length" class="mt-6 flex gap-2.5">
+                <div v-if="socials.length" class="mt-6 flex gap-2.5">
                     <a
-                        v-for="social in site.socials"
-                        :key="social.url"
+                        v-for="social in socials"
+                        :key="social.platform + social.url"
                         :href="social.url"
                         target="_blank"
                         rel="noopener noreferrer"
                         :aria-label="social.platform"
-                        class="flex size-9 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-site-accent"
+                        class="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:-translate-y-0.5 hover:bg-site-primary"
                     >
                         <SocialIcon
                             :platform="social.platform"
@@ -99,7 +76,7 @@ const copyright = computed(() =>
                 class="lg:col-span-2"
             >
                 <h3
-                    class="font-heading text-sm font-semibold tracking-wide text-white"
+                    class="font-heading text-lg font-bold tracking-widest text-white uppercase"
                 >
                     {{ t(column.title) }}
                 </h3>
@@ -119,11 +96,11 @@ const copyright = computed(() =>
             </div>
 
             <div
-                class="lg:col-span-4 lg:col-start-9 xl:col-span-3 xl:col-start-10"
+                class="lg:col-span-4 lg:col-start-9 xl:col-span-4 xl:col-start-9"
             >
                 <h3
                     v-if="t(footer.contact_title)"
-                    class="font-heading text-sm font-semibold tracking-wide text-white"
+                    class="font-heading text-lg font-bold tracking-widest text-white uppercase"
                 >
                     {{ t(footer.contact_title) }}
                 </h3>
@@ -173,6 +150,10 @@ const copyright = computed(() =>
                                 {{ email.address }}
                             </a>
                         </span>
+                    </li>
+                    <li v-if="t(site.working_hours)" class="flex gap-3">
+                        <Clock class="mt-0.5 size-4 shrink-0 text-site-accent" />
+                        <span>{{ t(site.working_hours) }}</span>
                     </li>
                 </ul>
             </div>

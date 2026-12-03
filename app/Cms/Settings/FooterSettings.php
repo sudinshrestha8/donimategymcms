@@ -33,14 +33,13 @@ class FooterSettings extends SettingsGroup
                 ])->max(10),
             ])->label('Link columns')->max(4),
             Field::text('contact_title')->label('Contact column title')->translatable(),
-            Field::toggle('show_brands')->label('Show brand logos')->default(true),
             Field::text('copyright')
                 ->translatable()
                 ->help('Use {year} for the current year.'),
             Field::text('legal_text')
-                ->label('Registration line')
+                ->label('Small print line')
                 ->translatable()
-                ->help('E.g. company registration and VAT numbers.'),
+                ->help('Optional line shown beside the copyright, e.g. a tagline.'),
             Field::repeater('legal_links', [
                 Field::text('label')->translatable()->required()->half(),
                 Field::url('url')->required()->half(),

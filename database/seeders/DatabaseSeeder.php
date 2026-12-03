@@ -17,18 +17,13 @@ class DatabaseSeeder extends Seeder
     {
         User::factory()->superAdmin()->create([
             'name' => 'Site Administrator',
-            'email' => 'admin@asianhitvillage.com.np',
+            'email' => 'admin@dominate.com',
         ]);
 
         $this->call([
             MediaSeeder::class,
             SettingsSeeder::class,
-            BrandSeeder::class,
-            ClientSeeder::class,
-            ProjectSeeder::class,
-            PostSeeder::class,
             PageSeeder::class,
-            HomeMediaSectionsSeeder::class,
         ]);
     }
 }

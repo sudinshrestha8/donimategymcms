@@ -8,7 +8,6 @@ use App\Http\Controllers\Admin\ResourceController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\PostController;
-use App\Http\Controllers\Site\ProjectController;
 use App\Http\Middleware\ShareSiteData;
 use Illuminate\Support\Facades\Route;
 
@@ -61,7 +60,6 @@ require __DIR__.'/settings.php';
 
 Route::middleware(ShareSiteData::class)->group(function () {
     Route::get('/', [PageController::class, 'home'])->name('home');
-    Route::get('projects/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');
     Route::get('news/{post:slug}', [PostController::class, 'show'])->name('posts.show');
 
     Route::get('{slug}', [PageController::class, 'show'])

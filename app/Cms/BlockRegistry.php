@@ -3,8 +3,7 @@
 namespace App\Cms;
 
 use App\Cms\Blocks\Block;
-use App\Cms\Blocks\BrandCardsBlock;
-use App\Cms\Blocks\ClientLogosBlock;
+use App\Cms\Blocks\ContactBlock;
 use App\Cms\Blocks\CtaBannerBlock;
 use App\Cms\Blocks\FeatureCardsBlock;
 use App\Cms\Blocks\FeatureGridBlock;
@@ -13,10 +12,11 @@ use App\Cms\Blocks\HeroBlock;
 use App\Cms\Blocks\ImageTextBlock;
 use App\Cms\Blocks\NewsFeedBlock;
 use App\Cms\Blocks\PageHeaderBlock;
-use App\Cms\Blocks\ProjectShowcaseBlock;
+use App\Cms\Blocks\PricingBlock;
 use App\Cms\Blocks\RichTextBlock;
 use App\Cms\Blocks\StaffBlock;
 use App\Cms\Blocks\StatsBlock;
+use App\Cms\Blocks\TestimonialsBlock;
 use App\Cms\Blocks\VideoBlock;
 use App\Cms\Fields\Schema;
 
@@ -30,11 +30,11 @@ final class BlockRegistry
         PageHeaderBlock::class,
         FeatureCardsBlock::class,
         ImageTextBlock::class,
-        BrandCardsBlock::class,
         StatsBlock::class,
-        ProjectShowcaseBlock::class,
+        PricingBlock::class,
+        TestimonialsBlock::class,
+        ContactBlock::class,
         FeatureGridBlock::class,
-        ClientLogosBlock::class,
         NewsFeedBlock::class,
         GalleryBlock::class,
         StaffBlock::class,

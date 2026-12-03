@@ -6,8 +6,8 @@ export const accentClasses: Record<
     { tile: string; text: string; bar: string }
 > = {
     primary: {
-        tile: 'bg-site-primary/10 text-site-primary',
-        text: 'text-site-primary',
+        tile: 'bg-site-primary/10 text-site-accent',
+        text: 'text-site-accent',
         bar: 'bg-site-primary',
     },
     accent: {

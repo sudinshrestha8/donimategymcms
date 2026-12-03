@@ -18,9 +18,9 @@ test('editors can add a reusable category and publish a post with it', function 
         ->assertInertia(fn (Assert $page) => $page
             ->where('fields.2.options', [
                 ['value' => 'announcement', 'label' => 'Announcement'],
-                ['value' => 'training', 'label' => 'Training'],
-                ['value' => 'project', 'label' => 'Project'],
-                ['value' => 'admission', 'label' => 'Admission'],
+                ['value' => 'offer', 'label' => 'Offer'],
+                ['value' => 'event', 'label' => 'Event'],
+                ['value' => 'fitness-tips', 'label' => 'Fitness tips'],
                 ['value' => 'community-events', 'label' => 'Community Events'],
             ]));
 
@@ -44,7 +44,7 @@ test('the news feed can be configured to show a custom category', function () {
     $editor = User::factory()->editor()->create();
     $category = PostCategory::factory()->create();
     $matchingPost = Post::factory()->create(['category' => $category->slug]);
-    Post::factory()->create(['category' => 'training']);
+    Post::factory()->create(['category' => 'offer']);
     Post::factory()->draft()->create(['category' => $category->slug]);
 
     $this->actingAs($editor)->post(route('admin.pages.store'), [
@@ -91,7 +91,7 @@ test('invalid and duplicate names return 422 without creating a category', funct
 })->with([
     'blank' => [' ', 'The name field is required.'],
     'too long' => [str_repeat('a', 81), 'The name field must not be greater than 80 characters.'],
-    'duplicate' => [' TRAINING ', 'A category with a similar name already exists.'],
+    'duplicate' => [' OFFER ', 'A category with a similar name already exists.'],
     'reserved filter' => ['All', 'Choose a category name other than “All” that can form a URL-friendly label.'],
 ]);
 
